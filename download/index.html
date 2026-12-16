@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>اهربوا من كوكي — تحميل التطبيق</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0a1026">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root{
+    --gold:#f6c956;
+    --gold-deep:#d9a233;
+    --ink:#0a1026;
+    --card:rgba(12,16,38,.72);
+    --line:rgba(255,255,255,.16);
+    --text:#f4f1e8;
+    --muted:rgba(244,241,232,.72);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;min-height:100%}
+  body{
+    font-family:"Baloo Bhaijaan 2","Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;
+    color:var(--text);
+    background:
+      radial-gradient(120% 70% at 50% 0%, #2a2350 0%, #171436 38%, #0a1026 72%, #070b1a 100%);
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:28px 18px 34px;
+  }
+  .wrap{width:100%;max-width:430px;text-align:center}
+  .moon{
+    width:96px;height:96px;border-radius:50%;
+    margin:0 auto 14px;
+    background:radial-gradient(circle at 34% 32%, #fff6d8 0%, #f3e2a4 46%, #d8bd72 74%, #b99a4c 100%);
+    box-shadow:0 0 60px 18px rgba(246,201,86,.16), inset -8px -10px 22px rgba(120,90,20,.28);
+  }
+  h1{
+    font-size:clamp(28px,8.6vw,40px);
+    line-height:1.15;
+    margin:0 0 6px;
+    color:var(--gold);
+    text-shadow:0 2px 0 #7a4d0e, 0 6px 18px rgba(0,0,0,.5);
+    letter-spacing:.2px;
+  }
+  .sub{
+    margin:0 0 22px;
+    color:var(--muted);
+    font-size:clamp(14px,4.1vw,17px);
+  }
+  .btn{
+    display:block;
+    width:100%;
+    padding:20px 18px;
+    border-radius:18px;
+    background:linear-gradient(180deg,#ffd979 0%, var(--gold) 42%, var(--gold-deep) 100%);
+    color:#241a05;
+    font-weight:800;
+    font-size:clamp(21px,6.2vw,26px);
+    text-decoration:none;
+    box-shadow:0 10px 0 #8a6212, 0 18px 34px rgba(0,0,0,.45);
+    border:2px solid rgba(255,255,255,.35);
+    transition:transform .08s ease, box-shadow .08s ease;
+  }
+  .btn:active{transform:translateY(4px);box-shadow:0 6px 0 #8a6212, 0 10px 22px rgba(0,0,0,.45)}
+  .meta{
+    margin:12px 0 24px;
+    font-size:13.5px;
+    color:rgba(244,241,232,.55);
+    letter-spacing:.2px;
+  }
+  .steps{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:18px;
+    padding:16px 16px 6px;
+    text-align:right;
+  }
+  .steps h2{
+    margin:0 0 10px;
+    font-size:15.5px;
+    color:var(--gold);
+    font-weight:700;
+  }
+  .steps ol{
+    margin:0;padding:0 0 8px;
+    list-style:none;
+    counter-reset:s;
+  }
+  .steps li{
+    counter-increment:s;
+    position:relative;
+    padding:0 40px 14px 0;
+    font-size:15px;
+    line-height:1.55;
+    color:var(--text);
+  }
+  .steps li::before{
+    content:counter(s);
+    position:absolute;
+    right:0;top:1px;
+    width:26px;height:26px;
+    border-radius:50%;
+    background:rgba(246,201,86,.16);
+    border:1px solid rgba(246,201,86,.45);
+    color:var(--gold);
+    font-size:14px;
+    font-weight:700;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .note{
+    margin:18px 0 0;
+    font-size:13.5px;
+    line-height:1.7;
+    color:var(--muted);
+  }
+  .note strong{color:var(--text)}
+  .foot{
+    margin:20px 0 0;
+    font-size:12.5px;
+    color:rgba(244,241,232,.42);
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="moon" aria-hidden="true"></div>
+  <h1>اهربوا من كوكي</h1>
+  <p class="sub">تطبيق أندرويد — لعبة الجري مع شخصيات دينا ستوريز</p>
+
+  <a class="btn" href="https://dinastories88.github.io/play/koki.apk" download>تحميل</a>
+  <p class="meta">حجم الملف ١٫٩ ميجابايت · إصدار ٢٦</p>
+
+  <div class="steps">
+    <h2>لو أندرويد حذّرك من التثبيت</h2>
+    <ol>
+      <li>اضغط «تحميل» فوق، واستنى التحميل يخلص.</li>
+      <li>افتح الملف من شريط التنزيلات، ولو ظهر تحذير اختار «تثبيت» أو «السماح من هذا المصدر».</li>
+      <li>افتح اللعبة، اختار شخصيتك، وابدأ الجري.</li>
+    </ol>
+  </div>
+
+  <p class="note">
+    <strong>الأندرويد بس.</strong> الآيفون مش هيعرف يثبّت الملف ده، يقدر يلعب من المتصفح على
+    <a href="https://dinastories88.github.io/play/" style="color:var(--gold)">صفحة اللعبة</a>.
+    اللعبة مش موجودة على جوجل بلاي، والملف جاي من قناة دينا ستوريز نفسها.
+  </p>
+  <p class="foot">دينا ستوريز</p>
+</div>
+</body>
+</html>
