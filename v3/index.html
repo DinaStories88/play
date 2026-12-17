@@ -2852,6 +2852,31 @@ function placeSprites(){
 // ---------------- channel shelf: network is a bonus, never a requirement ----------------
 var CHANNEL_ID = 'UCN7nKYY8-F7bJPAuvLjHMqQ';
 var FEED_URL = 'https://www.youtube.com/feeds/videos.xml?channel_id=' + CHANNEL_ID;
+// A browser can never read the channel feed: youtube.com/feeds/videos.xml sends no
+// CORS header, so a plain page is refused. These are the channel's own recent
+// videos, pinned here so the row draws with no list fetch; the thumbnails still
+// come straight from i.ytimg.com and the tap opens the video itself. The live feed
+// still wins whenever it loads (the Android bridge), so new uploads show up there
+// by themselves. Refresh this list when it gets old; it only seeds the pool, the
+// row still shows three.
+var PINNED_VIDEOS = [
+  { id: 'E006YgPzUB8', title: 'أحمد اختفى', at: '2026-12-02' },
+  { id: 't0JcF7Ul3MU', title: 'اندماج مع AI', at: '2026-11-28' },
+  { id: 'ONcDv5XLV7E', title: 'دي صفحتنا ولا صفحة مين', at: '2026-11-08' },
+  { id: 'CydraEFOuZw', title: 'مليكة شبه مين', at: '2026-10-13' },
+  { id: '6WBg_-1EVi8', title: 'التماثيل اتحولت لرماد', at: '2026-10-10' },
+  { id: 'Fawa0g7mqC4', title: 'كوكي وماما مش طايقين بعض', at: '2026-09-21' }
+];
+function seedPinned(){
+  if (videos.length) return;   // the cache already holds a list; leave it alone
+  var out = [];
+  for (var i = 0; i < PINNED_VIDEOS.length; i++){
+    out.push({ id: PINNED_VIDEOS[i].id, title: PINNED_VIDEOS[i].title, at: PINNED_VIDEOS[i].at, thumb: '' });
+  }
+  videos = out;
+  // start the pictures loading now, so the row is ready the moment she is caught
+  for (var k = 0; k < videos.length; k++) imgFor(videos[k]);
+}
 var CHAN_CACHE = 'kokiChannelV2';
 var videos = [], videosFetching = false, chanTick = 0;
 var thumbImgs = {}, thumbTried = {};
@@ -2969,6 +2994,11 @@ function imgFor(item){
         for (var i = 0; i < videos.length; i++){ if (videos[i].id === key) videos[i].thumb = d; }
         saveChanCache();
       } catch(e){}
+    };
+    im.onerror = function(){
+      if (!im.crossOrigin) return;
+      im.crossOrigin = null;
+      im.src = 'https://i.ytimg.com/vi/' + key + '/mqdefault.jpg';
     };
     im.src = 'https://i.ytimg.com/vi/' + key + '/mqdefault.jpg';
   }
@@ -4393,6 +4423,7 @@ if (document.fonts && document.fonts.load){
   document.fonts.load('800 40px Baloo');
 }
 loadChanCache();
+seedPinned();
 loadAvatarCache();
 resizeAll();
 goSelect();
