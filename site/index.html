@@ -4,44 +4,35 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1020">
-<title>ألعاب دينا ستوريز</title>
-<meta name="description" content="ألعاب دينا ستوريز: اهربوا من كوكي، بلوك دينا ستوريز، مقلب البواب. تلعبها من المتصفح على الموبايل.">
+<title>دينا ستوريز — ألعاب</title>
+<meta name="description" content="ألعاب دينا ستوريز: اهربوا من كوكي، بلوك دينا ستوريز، مقلب البواب. تلعبها من المتصفح على موبايلك.">
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
   body{
     background:#0b1020;
-    background-image:radial-gradient(120% 60% at 50% 0%, #1b2350 0%, #0b1020 60%);
+    background-image:radial-gradient(130% 50% at 50% 0%, #1d2657 0%, #0b1020 62%);
     color:#eef1f8;
     font-family:"Segoe UI","Noto Kufi Arabic","Tahoma",system-ui,-apple-system,sans-serif;
-    line-height:1.6;
-    -webkit-font-smoothing:antialiased;
+    line-height:1.55;-webkit-font-smoothing:antialiased;
   }
-  .wrap{max-width:440px;margin:0 auto;padding:20px 16px 36px}
-  header{text-align:center;padding:6px 0 18px}
-  .badge{
-    display:inline-flex;align-items:center;gap:8px;
-    background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.10);
-    border-radius:999px;padding:6px 14px;font-size:13px;color:#c9d1e8
-  }
-  .badge .dot{width:8px;height:8px;border-radius:50%;background:#f5c451;box-shadow:0 0 10px #f5c451}
-  h1{font-size:27px;margin:14px 0 6px;letter-spacing:.2px}
-  header p{margin:0;color:#9aa3bd;font-size:15px}
+  .wrap{max-width:440px;margin:0 auto;padding:22px 16px 34px}
+
+  header{text-align:center;padding:4px 0 22px}
+  .logo{width:66%;max-width:280px;height:auto;display:block;margin:0 auto 10px;filter:drop-shadow(0 6px 18px rgba(0,0,0,.45))}
+  header p{margin:0;color:#a9b2cb;font-size:15px}
 
   .card{
     background:#151c33;border:1px solid rgba(255,255,255,.08);border-radius:18px;
-    overflow:hidden;margin:0 0 18px;box-shadow:0 10px 30px rgba(0,0,0,.35)
+    overflow:hidden;margin:0 0 18px;box-shadow:0 10px 26px rgba(0,0,0,.35)
   }
-  .shot{position:relative;display:block;background:#0d1224}
-  .shot img{display:block;width:100%;height:auto;aspect-ratio:780/620;object-fit:cover}
-  .shot::after{
-    content:"";position:absolute;inset:auto 0 0 0;height:38%;
-    background:linear-gradient(to top,rgba(21,28,51,.92),rgba(21,28,51,0))
-  }
-  .body{padding:14px 16px 16px;position:relative;z-index:1}
-  h2{font-size:20px;margin:0 0 4px}
-  .tag{font-size:13px;color:#f5c451;margin:0 0 8px}
-  .desc{margin:0 0 14px;color:#b9c2da;font-size:15px}
+  .shot{display:block;background:#0d1224}
+  .shot img{display:block;width:100%;height:auto;aspect-ratio:780/900;object-fit:cover}
+  .shot.tall img{aspect-ratio:780/1000;object-position:50% 82%}
+  .body{padding:14px 16px 16px}
+  h2{font-size:19px;margin:0 0 3px}
+  .tag{font-size:13px;color:#f5c451;margin:0 0 6px}
+  .desc{margin:0 0 13px;color:#c2cade;font-size:15px}
   .btns{display:flex;gap:10px;flex-wrap:wrap}
   .btn{
     flex:1 1 140px;min-height:50px;display:flex;align-items:center;justify-content:center;
@@ -52,19 +43,29 @@
   .play{background:#f5c451;color:#241a00}
   .dl{background:rgba(255,255,255,.06);color:#eef1f8;border-color:rgba(255,255,255,.14)}
   .dl small{font-weight:400;font-size:12px;color:#9aa3bd;margin-inline-start:6px}
-  .alt{margin:12px 0 0;font-size:13px;color:#9aa3bd}
+  .alt{margin:11px 0 0;font-size:13px;color:#9aa3bd}
   .alt a{color:#c9d1e8}
-  footer{text-align:center;color:#7d87a4;font-size:13px;padding:8px 4px 0}
+
+  .more{margin:6px 0 0}
+  .more summary{
+    list-style:none;cursor:pointer;font-size:14px;color:#a9b2cb;
+    background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);
+    border-radius:12px;padding:11px 14px;text-align:center
+  }
+  .more summary::-webkit-details-marker{display:none}
+  .more p{margin:10px 2px 0;font-size:14px;color:#9aa3bd}
+  .more a{color:#c9d1e8}
+
+  footer{text-align:center;color:#7d87a4;font-size:13px;padding:6px 4px 0}
   footer a{color:#c9d1e8;text-decoration:none}
-  .rule{height:1px;background:rgba(255,255,255,.08);margin:22px 0 16px}
+  .rule{height:1px;background:rgba(255,255,255,.08);margin:20px 0 14px}
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <header>
-    <div class="badge"><span class="dot"></span> دينا ستوريز</div>
-    <h1>ألعابنا</h1>
+    <img class="logo" src="img/channel.png" alt="دينا ستوريز">
     <p>ألعاب من القناة، تلعبها على موبايلك من غير تحميل.</p>
   </header>
 
@@ -72,8 +73,7 @@
     <a class="shot" href="https://dinastories88.github.io/play/v4/"><img src="img/koki.jpg" alt="اهربوا من كوكي" loading="lazy"></a>
     <div class="body">
       <h2>اهربوا من كوكي</h2>
-      <p class="tag">جري على الطريق · ٣ حارات</p>
-      <p class="desc">اجري واجمع الكوينز والنجوم، وابعد عن العقبات. كوكي وراك، ولو مسكك تقدر تكمّل بجوهرة أو بفيديو من القناة.</p>
+      <p class="desc">اجري في التلات حارات، اجمع الكوينز والنجوم، وابعد عن العقبات. كوكي وراك.</p>
       <div class="btns">
         <a class="btn play" href="https://dinastories88.github.io/play/v4/">العب</a>
         <a class="btn dl" href="https://dinastories88.github.io/play/koki-v4.apk">نزّل الآب <small>APK</small></a>
@@ -85,8 +85,7 @@
     <a class="shot" href="https://dinastories88.github.io/play/bloks/"><img src="img/bloks.jpg" alt="بلوك دينا ستوريز" loading="lazy"></a>
     <div class="body">
       <h2>بلوك دينا ستوريز</h2>
-      <p class="tag">بلوك على شبكة ٨×٨</p>
-      <p class="desc">اسحب القطع على الشبكة، وكل صف أو عمود تكمّله بيختفي. اللعبة تخلص لما مفيش قطعة من التلاتة تنفع تنزل.</p>
+      <p class="desc">اسحب القطع على الشبكة، وكل صف أو عمود تكمّله بيختفي.</p>
       <div class="btns">
         <a class="btn play" href="https://dinastories88.github.io/play/bloks/">العب</a>
         <a class="btn dl" href="https://dinastories88.github.io/play/blok-dina.apk">نزّل الآب <small>APK</small></a>
@@ -95,29 +94,30 @@
   </section>
 
   <section class="card">
-    <a class="shot" href="https://dinastories88.github.io/play/bawab-v2/"><img src="img/bawab.jpg" alt="مقلب البواب" loading="lazy"></a>
+    <a class="shot tall" href="https://dinastories88.github.io/play/bawab-v2/"><img src="img/bawab.jpg" alt="مقلب البواب" loading="lazy"></a>
     <div class="body">
       <h2>مقلب البواب</h2>
       <p class="tag">٣ دقايق · ٦٠٪ وتعدّي</p>
-      <p class="desc">اختار أداة من الخمسة وحطها في مكانها في العمارة، واستنى عوضين يعدّي. كل ما تلاقي حاجة توقّفه، النسبة تطلع.</p>
+      <p class="desc">حط الأداة في مكانها في العمارة، واستنى عوضين يعدّي.</p>
       <div class="btns">
         <a class="btn play" href="https://dinastories88.github.io/play/bawab-v2/">العب</a>
       </div>
-      <p class="alt">فيه كمان <a href="https://dinastories88.github.io/play/bawab-v1/">النسخة الأولى</a> لو عايز تجربها.</p>
+      <p class="alt">فيه كمان <a href="https://dinastories88.github.io/play/bawab-v1/">النسخة الأولى</a>.</p>
     </div>
   </section>
 
   <section class="card">
-    <a class="shot" href="https://dinastories88.github.io/play/koki3d/"><img src="img/koki3d.jpg" alt="اهربوا من كوكي 3D" loading="lazy"></a>
+    <a class="shot" href="https://dinastories88.github.io/play/koki3d/"><img src="img/koki3d.jpg" alt="اهربوا من كوكي نسخة 3D" loading="lazy"></a>
     <div class="body">
       <h2>اهربوا من كوكي — نسخة 3D</h2>
       <p class="tag">النسخة القديمة</p>
-      <p class="desc">نفس فكرة الجري، بكاميرا ورا اللاعب وشخصيات واقفة على الطريق. دي النسخة اللي قبل شاشة الريفايف، لسه شغالة زي ما هي.</p>
+      <p class="desc">النسخة الأولى من اللعبة، بكاميرا ورا اللاعب. لسه شغالة زي ما هي.</p>
       <div class="btns">
         <a class="btn play" href="https://dinastories88.github.io/play/koki3d/">العب</a>
       </div>
     </div>
   </section>
+
 
   <div class="rule"></div>
   <footer>
