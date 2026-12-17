@@ -27,8 +27,7 @@
     overflow:hidden;margin:0 0 18px;box-shadow:0 10px 26px rgba(0,0,0,.35)
   }
   .shot{display:block;background:#0d1224}
-  .shot img{display:block;width:100%;height:auto;aspect-ratio:780/900;object-fit:cover}
-  .shot.tall img{aspect-ratio:780/1000;object-position:50% 82%}
+  .shot img{display:block;width:100%;height:auto;aspect-ratio:780/1000;object-fit:cover}
   .body{padding:14px 16px 16px}
   h2{font-size:19px;margin:0 0 3px}
   .tag{font-size:13px;color:#f5c451;margin:0 0 6px}
@@ -42,7 +41,8 @@
   .btn:active{transform:scale(.985)}
   .play{background:#f5c451;color:#241a00}
   .dl{background:rgba(255,255,255,.06);color:#eef1f8;border-color:rgba(255,255,255,.14)}
-  .dl small{font-weight:400;font-size:12px;color:#9aa3bd;margin-inline-start:6px}
+  .dl{flex-direction:column;gap:1px;line-height:1.15}
+  .dl .apk{font-size:10px;letter-spacing:.08em;color:#9aa3bd;font-weight:600}
   .alt{margin:11px 0 0;font-size:13px;color:#9aa3bd}
   .alt a{color:#c9d1e8}
 
@@ -66,17 +66,17 @@
 
   <header>
     <img class="logo" src="img/channel.png" alt="دينا ستوريز">
-    <p>ألعاب من القناة، تلعبها على موبايلك من غير تحميل.</p>
+    <p>ألعاب من القناة، تلعبها في المتصفح أو تنزّلها على موبايلك.</p>
   </header>
 
   <section class="card">
     <a class="shot" href="https://dinastories88.github.io/play/v4/"><img src="img/koki.jpg" alt="اهربوا من كوكي" loading="lazy"></a>
     <div class="body">
       <h2>اهربوا من كوكي</h2>
-      <p class="desc">اجري في التلات حارات، اجمع الكوينز والنجوم، وابعد عن العقبات. كوكي وراك.</p>
+      <p class="desc">اجري في التلات حارات، اجمع العملات والنجوم، وابعد عن العقبات. كوكي وراك.</p>
       <div class="btns">
         <a class="btn play" href="https://dinastories88.github.io/play/v4/">العب</a>
-        <a class="btn dl" href="https://dinastories88.github.io/play/koki-v4.apk">نزّل الآب <small>APK</small></a>
+        <a class="btn dl" href="https://dinastories88.github.io/play/koki-v4.apk"><span class="apk">APK</span>نزّل التطبيق</a>
       </div>
     </div>
   </section>
@@ -88,16 +88,16 @@
       <p class="desc">اسحب القطع على الشبكة، وكل صف أو عمود تكمّله بيختفي.</p>
       <div class="btns">
         <a class="btn play" href="https://dinastories88.github.io/play/bloks/">العب</a>
-        <a class="btn dl" href="https://dinastories88.github.io/play/blok-dina.apk">نزّل الآب <small>APK</small></a>
+        <a class="btn dl" href="https://dinastories88.github.io/play/blok-dina.apk"><span class="apk">APK</span>نزّل التطبيق</a>
       </div>
     </div>
   </section>
 
   <section class="card">
-    <a class="shot tall" href="https://dinastories88.github.io/play/bawab-v2/"><img src="img/bawab.jpg" alt="مقلب البواب" loading="lazy"></a>
+    <a class="shot" href="https://dinastories88.github.io/play/bawab-v2/"><img src="img/bawab.jpg" alt="مقلب البواب" loading="lazy"></a>
     <div class="body">
       <h2>مقلب البواب</h2>
-      <p class="tag">٣ دقايق · ٦٠٪ وتعدّي</p>
+      <p class="tag">٣ دقايق للجولة</p>
       <p class="desc">حط الأداة في مكانها في العمارة، واستنى عوضين يعدّي.</p>
       <div class="btns">
         <a class="btn play" href="https://dinastories88.github.io/play/bawab-v2/">العب</a>
