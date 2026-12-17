@@ -1617,10 +1617,6 @@ function award(base, kind) {
     G.anger = Math.min(100, G.anger + ANGER_PER_PRANK);
     if (G.anger >= 100) { startBlow(); return; }
   }
-  if (G.rating >= PASS_RATING && G.state === 'play') {
-    G.state = 'win'; G.stateT = 0;
-    Audio_.win();
-  }
 }
 
 /* ------------------------------------------------------- the thermometer */
@@ -1681,8 +1677,8 @@ function updateBlow(dt) {
     G.anger = 0; G.angerShown = 0;
     G.heat = HEAT_DUR;
     b.stateT = 0;
-    if (G.state === 'play') { G.bawabMode = 'walk'; nextStop(); }
-    if (G.rating >= PASS_RATING && G.state === 'play') {
+    if (G.state === 'play') {
+      // he blew up before the clock: that is the round won, the percentage is just the score
       G.state = 'win'; G.stateT = 0; Audio_.win();
     }
   }
@@ -1909,7 +1905,7 @@ function drawTopHud() {
   txtL(ctx, fmtTime(G.timeLeft), W / 2, 40, 46, low ? '#ff8f6b' : '#ffe9c4', 'center', 700);
 
   var r = Math.round(G.ratingShown);
-  txtL(ctx, r + '%', 104, 34, 40, r >= PASS_RATING ? '#8fe0a8' : '#ffd479', 'left', 700);
+  txtL(ctx, r + '%', 104, 34, 40, '#ffd479', 'left', 700);
   txt(ctx, 'المشاهدة', 104, 74, 20, 'rgba(240,226,200,0.5)', 'left', 500);
 
   if (G.state === 'play') {
@@ -1945,9 +1941,7 @@ function drawTopHud() {
     ctx.fillStyle = fg;
     roundRect(ctx, bx, by, Math.max(16, bw * fill), bh, 6); ctx.fill();
   }
-  var mx = bx + bw * (PASS_RATING / 100);
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  ctx.fillRect(mx - 2, by - 5, 4, bh + 10);
+
 }
 
 /* --------------------------------------------------------------- pause sheet */
@@ -2524,7 +2518,7 @@ function drawStart() {
   roundRect(ctx, bx, by, bw, bh, 62); ctx.stroke();
   txt(ctx, 'ابدأ الحلقة', W / 2, by + bh / 2, 54, '#3a2a12', 'center', 700);
 
-  txt(ctx, '٣ دقايق · ٦٠٪ وتعدّي · من غير شراء ولا إعلانات', W / 2, 2052, 34, 'rgba(255,238,205,0.72)', 'center', 600);
+  txt(ctx, '٣ دقايق · من غير شراء ولا إعلانات', W / 2, 2052, 34, 'rgba(255,238,205,0.72)', 'center', 600);
   txt(ctx, 'عوضين مش بيتأذّى — الضحك على الموقف', W / 2, 2112, 28, 'rgba(255,238,205,0.55)', 'center', 500);
 }
 
@@ -2561,10 +2555,10 @@ function drawEnd(win) {
 
   txt(ctx, win ? 'نجحت الحلقة!' : (G.loseReason === 'caught' ? 'عوضين شافك!' : 'الوقت خلص'), W / 2, py + 130, 86, win ? '#8fe0a8' : '#ff9a6b', 'center', 700);
   txtL(ctx, Math.round(G.ratingShown) + '%', W / 2, py + 300, 120, '#ffe9c4', 'center', 700);
-  txt(ctx, 'نسبة المشاهدة', W / 2, py + 400, 32, 'rgba(255,235,200,0.6)', 'center', 500);
+  txt(ctx, 'نسبة المشاهدة اللي جمعتها', W / 2, py + 400, 30, 'rgba(255,235,200,0.6)', 'center', 500);
   var line = win
-    ? 'وصلت ٦٠٪ قبل ما الوقت يخلص'
-    : (G.loseReason === 'caught' ? 'لازم تخبّي في ثانيتين' : 'محتاج ٦٠٪ قبل نهاية الوقت');
+    ? 'خلّيته ينفجر قبل ما الوقت يخلص'
+    : (G.loseReason === 'caught' ? 'لازم تخبّي في ثانيتين' : 'لازم تخلّيه ينفجر قبل ما الوقت يخلص');
   txt(ctx, line, W / 2, py + 470, 30, 'rgba(255,235,200,0.7)', 'center', 500);
 
   var bw = 520, bh = 112, bx = W / 2 - bw / 2, by = py + 600;
@@ -2909,7 +2903,8 @@ function update(dt) {
     G.timeLeft -= dt;
     if (G.timeLeft <= 0) {
       G.timeLeft = 0;
-      if (G.rating >= PASS_RATING) { G.state = 'win'; }
+      // the clock running out only ends it if he never blew up
+      if (G.blow) { G.state = 'win'; }
       else { G.state = 'lose'; G.loseReason = 'time'; Audio_.lose(); }
       G.stateT = 0;
     }
