@@ -1606,10 +1606,10 @@ function drawStart() {
   txt(ctx, 'عوضين في العمارة', W / 2, 412, 48, 'rgba(255,225,175,0.75)', 'center', 500);
 
   // how it works
-  txt(ctx, 'اختار أداة من فوق، وحطها في مكانها، واستنى عوضين يعدّي', W / 2, 486, 28, 'rgba(255,235,200,0.6)', 'center', 500);
+  txt(ctx, 'اختار أداة من فوق، وحطها في مكانها، واستنى عوضين يعدّي', W / 2, 486, 30, 'rgba(255,235,200,0.6)', 'center', 500);
 
   // the five tools, previewed
-  var iw = 150, ig = (W - 80 - iw * 5) / 4;
+  var iw = 172, ig = (W - 80 - iw * 5) / 4;
   for (var k = 0; k < TOOLS.length; k++) {
     var cx2 = W - 40 - iw / 2 - k * (iw + ig);
     ctx.save();
@@ -1618,7 +1618,7 @@ function drawStart() {
     ctx.strokeStyle = 'rgba(255,214,150,0.18)'; ctx.lineWidth = 2;
     roundRect(ctx, cx2 - iw / 2, 560, iw, 132, 22); ctx.stroke();
     drawToolIcon(ctx, TOOLS[k].id, cx2, 604, '#ffd479');
-    txt(ctx, TOOLS[k].short, cx2, 664, 22, 'rgba(255,235,200,0.65)', 'center', 500);
+    txt(ctx, TOOLS[k].short, cx2, 666, 26, 'rgba(255,238,205,0.8)', 'center', 600);
     ctx.restore();
   }
 
@@ -1632,8 +1632,8 @@ function drawStart() {
   roundRect(ctx, bx, by, bw, bh, 62); ctx.stroke();
   txt(ctx, 'ابدأ الحلقة', W / 2, by + bh / 2, 54, '#3a2a12', 'center', 700);
 
-  txt(ctx, '٣ دقايق · ٦٠٪ وتعدّي · من غير شراء ولا إعلانات', W / 2, 2050, 26, 'rgba(255,235,200,0.55)', 'center', 500);
-  txt(ctx, 'عوضين مش بيتأذّى — الضحك على الموقف', W / 2, 2100, 24, 'rgba(255,235,200,0.4)', 'center', 500);
+  txt(ctx, '٣ دقايق · ٦٠٪ وتعدّي · من غير شراء ولا إعلانات', W / 2, 2052, 34, 'rgba(255,238,205,0.72)', 'center', 600);
+  txt(ctx, 'عوضين مش بيتأذّى — الضحك على الموقف', W / 2, 2112, 28, 'rgba(255,238,205,0.55)', 'center', 500);
 }
 
 function spotlight(x, y, r) {
