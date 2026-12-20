@@ -1918,13 +1918,21 @@ function armchair(c, x, base) {
   c.lineTo(x + w / 2 - 12, seatY);
   c.closePath();
   c.fill();
+  /* the back is plain upholstery. It used to carry five pale seam lines and a
+     cream strip down the left of the backrest, and at play scale those read as
+     the wallpaper showing through the chair - measured, they are the chair's
+     own paint, not the wall. A seam is a shadow line, never a light one, and
+     here there are none: the back is one solid fill with its edges shaded. */
   c.save();
   c.clip();
-  c.strokeStyle = 'rgba(255,255,255,0.10)'; c.lineWidth = 3;
-  for (var q = 0; q < 5; q++) { c.beginPath(); c.moveTo(x - w / 2, seatY - 20 - q * 26); c.lineTo(x + w / 2, seatY - 20 - q * 26); c.stroke(); }
+  var edgeShade = c.createLinearGradient(x - w / 2, 0, x + w / 2, 0);
+  edgeShade.addColorStop(0, 'rgba(10,20,34,0.30)');
+  edgeShade.addColorStop(0.22, 'rgba(10,20,34,0)');
+  edgeShade.addColorStop(0.78, 'rgba(10,20,34,0)');
+  edgeShade.addColorStop(1, 'rgba(10,20,34,0.30)');
+  c.fillStyle = edgeShade;
+  c.fillRect(x - w / 2, backTop - 8, w, seatY - backTop + 10);
   c.restore();
-  c.fillStyle = 'rgba(255,232,190,0.16)';
-  c.fillRect(x - w / 2 + 18, backTop + 26, 4, 96);
   // the seat cushion, slightly proud of the frame
   var cg = c.createLinearGradient(0, seatY - 8, 0, seatY + 40);
   cg.addColorStop(0, '#6b8fbe'); cg.addColorStop(1, '#3a5885');
