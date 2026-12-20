@@ -1902,6 +1902,7 @@ function hallFloorProps(c, wy) {
    ====================================================================== */
 
 function armchair(c, x, base) {
+  c.save(); c.globalAlpha = 1;   // solid: the wallpaper must not read through it
   // a believable armchair for the room: low back, wide seat, arms he can rest
   // on, and feet you can see - so a man sitting in it still shows head, chest
   // and shoulders above the back
@@ -1947,6 +1948,7 @@ function armchair(c, x, base) {
   c.fillStyle = '#2a1c10';
   roundRect(c, x - w / 2 + 18, base - 16, 16, 18, 4); c.fill();
   roundRect(c, x + w / 2 - 34, base - 16, 16, 18, 4); c.fill();
+  c.restore();
 }
 
 function floorLamp(c, x, base) {
@@ -7088,68 +7090,24 @@ function drawBawabSeated(a, t) {
   var fl = IMG.w_footL, fr = IMG.w_footR;
 
   ctx.save();
-  ctx.globalAlpha = 1;                     // seated he is solid: nothing shows through
-  // ---- the chair, drawn here and opaque, on his own floor line, so it is
-  // behind him and nothing of the room bleeds through it. Its seat top is the
-  // height he sits at, and its base reaches the floor so the baked chair under
-  // it is covered whole
-  var seatTop = y - SIT_SEAT, backTop = seatTop - SIT_BACK, halfW = 98;
-  var chairShadow = ctx.createRadialGradient(x, y + 2, 10, x, y + 2, 150);
-  chairShadow.addColorStop(0, 'rgba(18,10,4,0.45)'); chairShadow.addColorStop(1, 'rgba(18,10,4,0)');
-  ctx.fillStyle = chairShadow;
-  ctx.beginPath(); ctx.ellipse(x, y + 2, 148, 26, 0, 0, 7); ctx.fill();
-  // the back
-  var cbg = ctx.createLinearGradient(0, backTop, 0, seatTop);
-  cbg.addColorStop(0, '#43678f'); cbg.addColorStop(1, '#2c4667');
-  ctx.fillStyle = cbg;
-  ctx.beginPath();
-  ctx.moveTo(x - halfW + 12, seatTop);
-  ctx.lineTo(x - halfW + 20, backTop + 22);
-  ctx.quadraticCurveTo(x, backTop - 6, x + halfW - 20, backTop + 22);
-  ctx.lineTo(x + halfW - 12, seatTop);
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = 'rgba(255,255,255,0.10)'; ctx.lineWidth = 3;
-  for (var q2 = 0; q2 < 5; q2++) {
-    var qy = seatTop - 20 - q2 * 26;
-    ctx.beginPath(); ctx.moveTo(x - halfW + 6, qy); ctx.lineTo(x + halfW - 6, qy); ctx.stroke();
-  }
-  ctx.fillStyle = 'rgba(255,232,190,0.16)';
-  ctx.fillRect(x - halfW + 18, backTop + 26, 4, 96);
-  // the seat cushion, with its lit front edge
-  var cg2 = ctx.createLinearGradient(0, seatTop - 8, 0, seatTop + 40);
-  cg2.addColorStop(0, '#6b8fbe'); cg2.addColorStop(1, '#3a5885');
-  ctx.fillStyle = cg2;
-  roundRect(ctx, x - halfW - 4, seatTop, halfW * 2 + 8, 44, 12); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.24)';
-  roundRect(ctx, x - halfW + 4, seatTop + 2, halfW * 2 - 8, 6, 4); ctx.fill();
-  // the arms, low enough for his elbows
-  for (var s2 = -1; s2 <= 1; s2 += 2) {
-    var ax2 = x + s2 * (halfW + 2);
-    var ag2 = ctx.createLinearGradient(ax2 - 20, 0, ax2 + 20, 0);
-    ag2.addColorStop(0, '#3a5b86'); ag2.addColorStop(1, '#243c5c');
-    ctx.fillStyle = ag2;
-    roundRect(ctx, ax2 - 21, seatTop - 26, 42, 74, 14); ctx.fill();
-    ctx.fillStyle = 'rgba(255,240,210,0.20)';
-    roundRect(ctx, ax2 - 21, seatTop - 26, 42, 8, 8); ctx.fill();
-  }
-  // the apron down to the floor, which is also what covers the baked chair
-  ctx.fillStyle = '#243c5c';
-  roundRect(ctx, x - halfW + 6, seatTop + 40, halfW * 2 - 12, (y - 4) - (seatTop + 40), 6); ctx.fill();
-  ctx.fillStyle = '#2a1c10';
-  roundRect(ctx, x - halfW + 18, y - 16, 16, 18, 4); ctx.fill();
-  roundRect(ctx, x + halfW - 34, y - 16, 16, 18, 4); ctx.fill();
+  ctx.globalAlpha = 1;
+  /* he sits in the room's own painted armchair. That chair is part of the
+     world canvas, so it is solid by construction. A second chair used to be
+     drawn here, and that copy is what the wallpaper read through and what put
+     a pale arm over the painted one - so nothing is drawn behind him now. */
+  var seatTop = y - SIT_SEAT;
   // he presses into the seat: his shadow on the cushion, before he is drawn
   var sds = ctx.createRadialGradient(x, seatTop + 6, 8, x, seatTop + 6, 78);
-  sds.addColorStop(0, 'rgba(16,10,5,0.55)'); sds.addColorStop(1, 'rgba(16,10,5,0)');
+  sds.addColorStop(0, 'rgba(16,10,5,0.45)'); sds.addColorStop(1, 'rgba(16,10,5,0)');
   ctx.fillStyle = sds;
   ctx.beginPath(); ctx.ellipse(x, seatTop + 6, 74, 18, 0, 0, 7); ctx.fill();
-  // the seat's own shadow on the floor
+  // the chair's own shadow on the floor, and his feet in it
   var fsg = ctx.createRadialGradient(x, y - 16, 6, x, y - 16, 108);
-  fsg.addColorStop(0, 'rgba(20,11,5,0.40)');
+  fsg.addColorStop(0, 'rgba(20,11,5,0.34)');
   fsg.addColorStop(1, 'rgba(20,11,5,0)');
   ctx.fillStyle = fsg;
   ctx.beginPath(); ctx.ellipse(x, y - 16, 104, 40, 0, 0, 6.2832); ctx.fill();
-  ctx.fillStyle = 'rgba(18,10,4,0.20)';
+  ctx.fillStyle = 'rgba(18,10,4,0.18)';
   ctx.beginPath(); ctx.ellipse(x, y + 1, 74, 11, 0, 0, 6.2832); ctx.fill();
 
   // ---- him: one drawing, cut whole. Nothing is assembled at runtime: the
@@ -7158,7 +7116,19 @@ function drawBawabSeated(a, t) {
   var si = IMG.w_sit;
   if (si) {
     var sh = SIT_H, sw = sh * (si.width / si.height);
-    ctx.drawImage(si, x - sw / 2, y - sh, sw, sh);
+    // on a sip he leans a few degrees toward the glass, so the glass tipping
+    // and his head meet each other instead of the glass moving on its own
+    var lean = (G.act === 'tea' ? (G.sip || 0) : 0) * 0.075;
+    if (lean > 0.001) {
+      ctx.save();
+      ctx.translate(x, y - SIT_SEAT);
+      ctx.rotate(lean);
+      ctx.translate(-x, -(y - SIT_SEAT));
+      ctx.drawImage(si, x - sw / 2, y - sh, sw, sh);
+      ctx.restore();
+    } else {
+      ctx.drawImage(si, x - sw / 2, y - sh, sw, sh);
+    }
   }
   ctx.restore();
 }
@@ -7170,17 +7140,23 @@ function drawBawabSeated(a, t) {
 function drawTeaGlass() {
   if (!(G.tea > 0) || G.act !== 'tea' || G.state !== 'play') return;
   var d = (G.bawab.dir || 1) < 0 ? -1 : 1;
-  // standing he carries it at his side; seated it rests in his hand on his lap
-  // and lifts to the side of his mouth on the sip - beside the face, never over
-  // it, so "he is drinking" reads without a white card on his nose
   var sip = G.sip || 0;
-  var hx, hy;
-  if (G.sit) { hx = G.bawab.x + 48 - 14 * sip; hy = G.bawab.y - 98 - 108 * sip; }
-  else { hx = G.bawab.x + 40 * d; hy = G.bawab.y - BAWAB_H * 0.44; }
   var s2 = 0.78;
   ctx.save();
-  ctx.translate(hx, hy);
-  ctx.scale(s2, s2);
+  if (G.sit) {
+    /* the seated drawing has both hands painted on his lap, so the glass is
+       put IN that hand - its base sits between the painted fingers - and the
+       sip tips it up toward his mouth from there. It is never parked in the
+       air: at rest and at the top of the sip it is in the same hand. */
+    var handX = G.bawab.x + 27, handY = G.bawab.y - 112;
+    ctx.translate(handX, handY - 2 * sip);
+    ctx.rotate(-0.46 * sip);
+    ctx.scale(s2, s2);
+    ctx.translate(0, 0);                   // the base of the glass sits between the fingers
+  } else {
+    ctx.translate(G.bawab.x + 40 * d, G.bawab.y - BAWAB_H * 0.44);
+    ctx.scale(s2, s2);
+  }
   // the steam first, so the glass sits in front of it
   for (var i = 0; i < 4; i++) {
     var t = (G.t * 0.5 + i * 0.25) % 1;
@@ -7189,18 +7165,43 @@ function drawTeaGlass() {
     ctx.beginPath(); ctx.arc(Math.sin(t * 7 + i) * 7, -26 - t * 54, 4 + t * 9, 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  ctx.fillStyle = 'rgba(255,255,255,0.88)';
-  roundRect(ctx, -13, -22, 26, 44, 4); ctx.fill();
-  ctx.fillStyle = '#a8641f';
-  roundRect(ctx, -10, -12, 20, 32, 3); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.fillRect(-11, -21, 5, 40);
-  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
-  roundRect(ctx, -13, -22, 26, 44, 4); ctx.stroke();
-  // a thin gold rim, so it reads as a tea glass and not a card
-  ctx.strokeStyle = 'rgba(201,162,74,0.85)'; ctx.lineWidth = 2;
-  ctx.beginPath(); ctx.ellipse(0, -22, 13, 4, 0, 0, 7); ctx.stroke();
+  // a tea glass: clear, tapering to the base, tea two thirds up, a lit rim
+  var gTop = -24, gBot = 20, wTop = 13, wBot = 9.5;
+  ctx.beginPath();
+  ctx.moveTo(-wTop, gTop); ctx.lineTo(wTop, gTop);
+  ctx.lineTo(wBot, gBot - 3);
+  ctx.quadraticCurveTo(wBot + 0.5, gBot, wBot - 3, gBot);
+  ctx.lineTo(-wBot + 3, gBot);
+  ctx.quadraticCurveTo(-wBot - 0.5, gBot, -wBot, gBot - 3);
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(236,244,250,0.34)'; ctx.fill();
+  ctx.save(); ctx.clip();
+  var tg = ctx.createLinearGradient(0, -16, 0, gBot);
+  tg.addColorStop(0, '#c8822f'); tg.addColorStop(1, '#8a4a12');
+  ctx.fillStyle = tg;
+  ctx.fillRect(-wTop, -14, wTop * 2, gBot + 14);
+  ctx.fillStyle = 'rgba(255,226,170,0.55)';
+  ctx.beginPath(); ctx.ellipse(0, -14, wTop - 1.2, 3.2, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.42)';
+  ctx.fillRect(-wTop + 2.5, gTop + 2, 3.2, gBot - gTop - 6);
   ctx.restore();
+  ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 1.4;
+  ctx.beginPath(); ctx.ellipse(0, gTop, wTop, 3.4, 0, 0, 7); ctx.stroke();
+  ctx.strokeStyle = 'rgba(255,255,255,0.26)'; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(-wTop, gTop); ctx.lineTo(-wBot, gBot - 3);
+  ctx.moveTo(wTop, gTop); ctx.lineTo(wBot, gBot - 3); ctx.stroke();
+  ctx.restore();
+  // his own painted fingers, drawn back over the bottom of the glass, so the
+  // glass is held in the hand instead of standing on his lap
+  var si2 = IMG.w_sit;
+  if (G.sit && si2) {
+    var sh2 = SIT_H, sw2 = sh2 * (si2.width / si2.height), k2 = sh2 / si2.height;
+    ctx.save();
+    ctx.globalAlpha = 1;
+    ctx.drawImage(si2, 266, 330, 92, 78,
+      G.bawab.x - sw2 / 2 + 266 * k2, G.bawab.y - sh2 + 330 * k2, 92 * k2, 78 * k2);
+    ctx.restore();
+  }
 }
 
 function drawDroppedHandset() {
