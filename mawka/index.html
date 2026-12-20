@@ -3509,7 +3509,7 @@ function updateActor(a, dt) {
     a.z = zoneOf(a.y, a.x);
     if (a.lastD >= a.pLen - 0.6) finishWalk(a);
   } else {
-    a.vel = damp(a.vel, 0, 14, dt);
+    a.vel = damp(a.vel, 0, 24, dt);
     a.lean = damp(a.lean, 0, 9, dt);
     a.walkPhase = damp(a.walkPhase, Math.round(a.walkPhase / Math.PI) * Math.PI, 7, dt);
   }
@@ -3522,7 +3522,7 @@ function updateActor(a, dt) {
 function steerActor(a, vx, dt) {
   a.path = null; a.onArrive = null;
   var targetV = vx * a.speed;
-  a.vel = damp(a.vel, targetV, 12, dt);
+  a.vel = damp(a.vel, targetV, 22, dt);
   var step = a.vel * dt;
   a.x = clamp(a.x + step, 60, ROOM_R - 40);
   if (a.stair) {
@@ -3835,7 +3835,7 @@ function newEpisode() {
   G = {
     state: 'intro', introT: 3.4, t: 0, stateT: 0, paused: false,
     anger: 0, angerShown: 0, blow: 0, blowT: 0, blowCool: 0, steam: [], stamp: 0,
-    girl: makeActor(CHAR.id, 'd1860', 300),
+    girl: makeActor(CHAR.id, 'd1860', 330),
     bawab: makeActor('bawab', 'd1680', 200),
     cam: { x: 0, target: 0 },
     fx: [], bag: [], sel: null, hidden: null, hint: '', hintT: 0,
@@ -3855,7 +3855,7 @@ function newEpisode() {
     tapFx: null, stillT: 0, loseReason: null, slotFlash: 0, slotFlashIdx: null,
     pendingGo: null, reactT: 0, reactFrom: null, hideHinted: false,
     bawabDoor: null, bawabGoal: null, stopIdx: 0, timeUp: false,
-    malikaT: -1, malikaNext: 99, malikaTarget: null, malikaText: '', qaBlank: false
+    malikaT: -1, malikaNext: 99, malikaTarget: null, malikaText: '', cheer: 0, qaBlank: false
   };
   G.bawab.x = 1660; G.bawab.y = FL.down.walkY; G.bawab.node = nearestNode(1660, FL.down.walkY);
   /* the stride each character's own art was drawn with, measured off the two
@@ -4076,6 +4076,11 @@ function firePrank(kind) {
   if (typeof sfxSting === 'function') sfxSting('success');
   G.hint = kind === 'tv' ? 'التلفزيون باظ!' : 'الشريط لزق في إيده!';
   G.hintT = 4;
+  // she is pleased with herself: a couple of hops and her laugh, in place,
+  // while play carries on. Whoever he picked does it, and her position is not
+  // touched, so the lose check still reads exactly what it read before.
+  G.cheer = CHEER_T;
+  playLaugh();
   startBlow();
 }
 
@@ -4630,13 +4635,13 @@ function tryPick(t) {
   return true;
 }
 
-function tryUse(objId) {
+function tryUse(objId, force) {
   var id = G.sel, t = toolById(id);
   if (!t || !objId) return false;
   if (t.obj !== objId) return false;
   if (G.bag.indexOf(id) < 0) return false;
   var o = OBJECTS[objId];
-  if (Math.abs(G.girl.x - o.x) > 220) return false;
+  if (!force && Math.abs(G.girl.x - o.x) > 220) return false;
   if (G.pranks[objId]) return false;          // that one is already set
   G.pranks[objId] = 1;
   G.bag.splice(G.bag.indexOf(id), 1);
@@ -4714,8 +4719,8 @@ function hideAt(x) {
   return bd < 240 ? best : null;
 }
 
-var MALIKA_DUR = 4.6;
-var MALIKA_GAP = [22, 32];
+var CHEER_T = 1.5;              // the celebration: short, in place, never locks the controls
+var MALIKA_DUR = 4.6;var MALIKA_GAP = [22, 32];
 
 function malikaScreenY(wy) { return wy + PLAY_Y; }
 function malikaOnScreen(x) {
@@ -5124,7 +5129,7 @@ function nearAction() {
   if (st) {
     var o = OBJECTS[st.obj];
     if (o.floor === fl && Math.abs(o.x - g.x) < 220 && !G.pranks[o.id]) {
-      return { label: 'استخدم ' + st.short + ' مع ' + o.label, go: function () { goTo(g, o.x, o.y, function () { tryUse(o.id); }); } };
+      return { label: 'استخدم ' + st.short + ' مع ' + o.label, go: function () { goTo(g, o.x, o.y, function () { tryUse(o.id, true); }); } };
     }
   }
   for (var j = 0; j < HIDES.length; j++) {
@@ -5341,7 +5346,11 @@ function drawSpots() {
   ctx.stroke();
   ctx.setLineDash([]);
   ctx.globalAlpha = here ? 0.95 : 0.55;
-  txt(ctx, G.pranks[st.obj] ? 'اتحط هنا خلاص' : 'حط ' + st.short + ' هنا', o.x, o.y - 130, 26, '#c8f0d4', 'center', 600);
+  // when she is standing on the spot the label is exactly when it matters, and
+  // at head height it sat across her face: lift it clear of her head instead
+  var onSpot = here && Math.abs(G.girl.x - o.x) < 250;
+  txt(ctx, G.pranks[st.obj] ? 'اتحط هنا خلاص' : 'حط ' + st.short + ' هنا',
+      onSpot ? o.x + 210 : o.x, onSpot ? o.y - 330 : o.y - 130, 26, '#c8f0d4', 'center', 600);
   ctx.restore();
 }
 
@@ -5493,6 +5502,14 @@ function drawActors() {
         // the bob and the lean ride between drawings: a four- or eight-frame
         // cycle still reads as weight moving, not a card sliding along a line
         var bobY = -Math.abs(Math.sin(a.walkPhase)) * 5 * (a.moving ? 1 : 0) * (1 + 0.4 * (a.stair || 0));
+        // the celebration when a prank lands on him: a couple of delighted hops,
+        // in place, while play carries on. It never touches her position, so
+        // being seen mid-hop still loses the round exactly as before.
+        if (G.cheer > 0) {
+          var cAge = CHEER_T - G.cheer;
+          var cAmp = Math.min(1, G.cheer / 0.28);
+          bobY -= Math.abs(Math.sin(cAge * Math.PI * 2.4)) * 30 * cAmp;
+        }
         ctx.translate(a.x, a.y + bobY);
         // a turn reads as a body narrowing and opening the other way
         var tq = 1;
@@ -6299,7 +6316,7 @@ function onDown(e) {
     G.stick.alpha = 1;
     // the thumb landed off-centre: the knob goes straight there, so the first
     // movement is the one the thumb asked for
-    if (near && Math.sqrt(sdx * sdx + sdy * sdy) > STICK.r * 0.35) {
+    if (near && Math.sqrt(sdx * sdx + sdy * sdy) > STICK.r * 0.15) {
       var dd = Math.sqrt(sdx * sdx + sdy * sdy);
       G.stick.dx = sdx / dd * Math.min(dd, STICK.r);
       G.stick.dy = sdy / dd * Math.min(dd, STICK.r);
@@ -6323,7 +6340,7 @@ function onMove(e) {
   if (ptr.stick && G && G.stick.on) {
     var sx = p.x - STICK.x, sy = p.y - STICK.y;
     var d = Math.sqrt(sx * sx + sy * sy);
-    if (d > 14) { G.stick.moved = true; ptr.dragged = true; }
+    if (d > 6) { G.stick.moved = true; ptr.dragged = true; }
     if (d > STICK.r) { sx = sx / d * STICK.r; sy = sy / d * STICK.r; }
     G.stick.dx = sx; G.stick.dy = sy;
     return;
@@ -6379,6 +6396,12 @@ function tap(x, y) {
     if (END_BTN && x > END_BTN.x && x < END_BTN.x + END_BTN.w && y > END_BTN.y && y < END_BTN.y + END_BTN.h) { newEpisode(); return; }
     return;
   }
+  // THE ACTION BUTTON SITS IN THE BOTTOM STRIP, below the house. It has to be
+  // tested before the play-area guard, because every tap down here used to be
+  // handed to hudTap() and dropped - which is why استخدم did nothing even
+  // when the label said she was standing on the spot.
+  var actB = nearAction(), bb = btnRect();
+  if (actB && x > bb.x && x < bb.x + bb.w && y > bb.y && y < bb.y + bb.h) { actB.go(); return; }
   if (y < PLAY_Y || y > PLAY_Y + PLAY_H) { hudTap(x, y); return; }
 
   for (var si = 0; si < TOOLS.length; si++) {
@@ -6903,6 +6926,7 @@ function update(dt) {
   if (G.flash > 0) G.flash = Math.max(0, G.flash - dt);
   if (G.seenCool > 0) G.seenCool = Math.max(0, G.seenCool - dt);
   if (G.hintT > 0) G.hintT -= dt;
+  if (G.cheer > 0) G.cheer = Math.max(0, G.cheer - dt);
   if (G.coachT > 0) G.coachT -= dt;
   if (G.tapFx) { G.tapFx.t += dt; if (G.tapFx.t > 0.75) G.tapFx = null; }
   if (G.state !== 'play') { G.stateT = (G.stateT || 0) + dt; return; }
@@ -6914,7 +6938,13 @@ function update(dt) {
   if (G.bawabDoor && G.bawabDoor.t > DOOR_T + 2.5) G.bawabDoor = null;
   if (G.stick.on && G.stick.moved && !G.doorAnim && !G.hideAnim && !G.hidden && G.state === 'play') {
     // the thumb is on the left: she walks where it points and nothing else moves
-    steerActor(G.girl, clamp(G.stick.dx / (STICK.r * 0.78), -1, 1), dt);
+    // full speed at half the stick's radius, and never a crawl: the thumb asks
+    // and she goes. The old curve needed 81px of drag for full speed and gave
+    // nothing but a crawl below that, which is what read as heavy
+    var sraw = clamp(G.stick.dx / (STICK.r * 0.5), -1, 1);
+    var smag = Math.abs(sraw);
+    var svx = smag < 0.02 ? 0 : (sraw > 0 ? 1 : -1) * (0.38 + 0.62 * Math.pow(smag, 0.7));
+    steerActor(G.girl, svx, dt);
     G.cam.free = false;
   } else {
     // hand her back to the walk system without leaving the walk flag stuck on
@@ -6935,7 +6965,9 @@ function update(dt) {
     G.cam.x = clamp(G.cam.x, 0, CAM_MAX_X);
   } else {
     var want = clamp(G.girl.x - W / 2, 0, CAM_MAX_X);
-    G.cam.x = damp(G.cam.x, want, 3.0, dt);
+    // the world used to drift after her: at 3.0 the camera took a third of a
+    // second to catch up, so every step felt like dragging the room along
+    G.cam.x = damp(G.cam.x, want, 7.0, dt);
   }
 }
 
