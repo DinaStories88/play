@@ -2984,34 +2984,78 @@ function lgCorridor(c) {
     c.fillStyle = '#b99970';
     c.fillRect(dx - 24, LG.floorY - 8, dw + 48, 12);
   }
-  // a window at eye level, so the corridor is not a wall of doors
-  var wx0 = 760, wx1 = 980, wy = 410, wh = 178;
-  c.fillStyle = '#6d4b2c';
-  roundRect(c, wx0 - 10, wy - 10, (wx1 - wx0) + 20, wh + 20, 8); c.fill();
-  var wg2 = c.createLinearGradient(0, wy, 0, wy + wh);
-  wg2.addColorStop(0, '#9dc0d6'); wg2.addColorStop(1, '#66839a');
-  c.fillStyle = wg2;
-  c.fillRect(wx0, wy, wx1 - wx0, wh);
-  c.strokeStyle = '#6d4b2c'; c.lineWidth = 8;
+  // a window on the landing that looks out at the street: the block opposite,
+  // its windows, the pavement and the road below, and the sky over both. Flat,
+  // the same read as the rest of the house, and scenery only - nothing to
+  // climb through and nothing that opens, so it cannot break the stealth rules.
+  // It sits between flat 1 and flat 2, clear of both architraves.
+  var wx0 = 1700, wx1 = 1890, wy = 430, wh = 198;
+  // the reveal: the wall turns away from the light round the opening
+  c.fillStyle = '#8a6a44';
+  roundRect(c, wx0 - 12, wy - 12, (wx1 - wx0) + 24, wh + 24, 8); c.fill();
+  c.fillStyle = '#3a2a1a';
+  roundRect(c, wx0 - 4, wy - 4, (wx1 - wx0) + 8, wh + 8, 4); c.fill();
+  // the sky
+  var sky2 = c.createLinearGradient(0, wy, 0, wy + wh * 0.6);
+  sky2.addColorStop(0, '#9dc0d6'); sky2.addColorStop(1, '#d6e5e9');
+  c.fillStyle = sky2; c.fillRect(wx0, wy, wx1 - wx0, wh);
+  // the block across the street: its face, the roof edge, three windows
+  var vx0 = wx0 + 12, vx1 = wx1 - 12, vtop = wy + 52, vbot = wy + wh - 40;
+  var vg = c.createLinearGradient(0, vtop, 0, vbot);
+  vg.addColorStop(0, '#e6d7ba'); vg.addColorStop(1, '#c6b18d');
+  c.fillStyle = vg; c.fillRect(vx0, vtop, vx1 - vx0, vbot - vtop);
+  c.fillStyle = '#b9a37e'; c.fillRect(vx0, vtop, vx1 - vx0, 6);
+  c.fillStyle = 'rgba(90,70,45,0.35)'; c.fillRect(vx0, vtop + 6, vx1 - vx0, 3);
+  for (var vw = 0; vw < 3; vw++) {
+    var vwx = vx0 + 12 + vw * 58, vww = 42;
+    c.fillStyle = '#6f7f88'; c.fillRect(vwx, vtop + 22, vww, 34);
+    c.fillStyle = 'rgba(255,255,255,0.30)'; c.fillRect(vwx, vtop + 22, vww, 5);
+    c.fillStyle = 'rgba(40,54,64,0.30)'; c.fillRect(vwx, vtop + 44, vww, 2);
+  }
+  // the pavement, the kerb, then the road
+  c.fillStyle = '#b7b1a4'; c.fillRect(wx0, vbot, wx1 - wx0, 16);
+  c.fillStyle = 'rgba(255,255,255,0.18)'; c.fillRect(wx0, vbot, wx1 - wx0, 2);
+  c.fillStyle = '#8d8478'; c.fillRect(wx0, vbot + 16, wx1 - wx0, 4);
+  c.fillStyle = '#9aa0a2'; c.fillRect(wx0, vbot + 20, wx1 - wx0, wy + wh - (vbot + 20));
+  // a lamp post on the pavement opposite, which is what says "street"
+  c.fillStyle = '#5f6a70'; c.fillRect(wx0 + 26, vbot - 64, 5, 64);
+  c.fillStyle = '#ffd479';
+  roundRect(c, wx0 + 20, vbot - 76, 17, 13, 3); c.fill();
+  // the glass over it: mullions, then the light lying on the top-left pane
+  c.strokeStyle = '#6d4b2c'; c.lineWidth = 7;
   c.beginPath(); c.moveTo((wx0 + wx1) / 2, wy); c.lineTo((wx0 + wx1) / 2, wy + wh); c.stroke();
-  c.beginPath(); c.moveTo(wx0, wy + wh / 2); c.lineTo(wx1, wy + wh / 2); c.stroke();
-  c.fillStyle = 'rgba(255,255,255,0.18)';
-  c.fillRect(wx0 + 6, wy + 6, 26, wh - 12);
-  for (var sd = -1; sd <= 1; sd += 2) {
-    var cx2 = sd < 0 ? wx0 - 30 : wx1 + 30;
-    var cg3 = c.createLinearGradient(cx2 - 26, 0, cx2 + 26, 0);
-    cg3.addColorStop(0, '#4d6f86'); cg3.addColorStop(0.5, '#6b93ab'); cg3.addColorStop(1, '#3f5d71');
-    c.fillStyle = cg3;
-    roundRect(c, cx2 - 22, wy - 24, 44, wh + 74, 8); c.fill();
+  c.beginPath(); c.moveTo(wx0, wy + wh * 0.52); c.lineTo(wx1, wy + wh * 0.52); c.stroke();
+  c.fillStyle = 'rgba(255,255,255,0.16)'; c.fillRect(wx0 + 6, wy + 6, 30, wh - 12);
+  // the frame and its sill
+  c.strokeStyle = '#8a6a44'; c.lineWidth = 10;
+  roundRect(c, wx0, wy, wx1 - wx0, wh, 4); c.stroke();
+  c.fillStyle = '#a9744a';
+  roundRect(c, wx0 - 18, wy + wh, (wx1 - wx0) + 36, 15, 4); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.32)'; c.fillRect(wx0 - 16, wy + wh + 1, (wx1 - wx0) + 32, 3);
+  c.fillStyle = 'rgba(30,20,10,0.22)'; c.fillRect(wx0 - 14, wy + wh + 15, (wx1 - wx0) + 28, 7);
+  // a plant pot on the right end of the sill
+  c.fillStyle = '#a8642f'; roundRect(c, wx1 - 46, wy + wh - 26, 26, 26, 4); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.22)'; c.fillRect(wx1 - 44, wy + wh - 24, 5, 20);
+  c.fillStyle = '#3f7a3c';
+  for (var pl = 0; pl < 4; pl++) {
+    var pa = -2.2 + pl * 0.5;
+    c.beginPath();
+    c.ellipse(wx1 - 33 + Math.cos(pa) * 13, wy + wh - 38 + Math.sin(pa) * 9, 10, 5, pa, 0, 7);
+    c.fill();
   }
 
+  /* the plant that used to stand on the landing floor now stands on the
+     window sill, in front of the glass, so nothing sits between him and the
+     street he is looking out at */
   c.fillStyle = '#8a5a35';
-  roundRect(c, LG.corr.x1 - 60, LG.floorY - 62, 44, 62, 6); c.fill();
+  roundRect(c, wx1 - 74, wy + wh - 30, 40, 30, 5); c.fill();
+  c.fillStyle = 'rgba(255,255,255,0.20)';
+  c.fillRect(wx1 - 71, wy + wh - 28, 6, 24);
   c.fillStyle = '#3f7a3c';
   for (var q = 0; q < 6; q++) {
     var qa = -1.9 + q * 0.5;
     c.beginPath();
-    c.ellipse(LG.corr.x1 - 38 + Math.cos(qa) * 30, LG.floorY - 88 + Math.sin(qa) * 20, 24, 10, qa, 0, 7);
+    c.ellipse(wx1 - 54 + Math.cos(qa) * 26, wy + wh - 48 + Math.sin(qa) * 18, 22, 9, qa, 0, 7);
     c.fill();
   }
 }
@@ -3809,12 +3853,13 @@ function newEpisode() {
     bawab: makeActor('bawab', 'd1680', 200),
     cam: { x: 0, target: 0 },
     fx: [], bag: [], sel: null, hidden: null, hint: '', hintT: 0,
-    tools: TOOLS.map(function (t, i) { return { idx: i, id: t.id, x: t.home.x, y: t.home.y, taken: false }; }),
+    tools: TOOLS.map(function (t, i) { return { idx: i, id: t.id, x: t.home.x, y: t.home.y, iy: t.home.iy, ring: t.home.ring, sc: t.home.sc, taken: false }; }),
     pranks: { tv: 0, phone: 0 }, prankCount: 0,
     strikes: 0, seenCount: 0, chase: 0, chaseCool: 0, seenCool: 6,
     caller: null, callerNext: 34,
     bawabMode: 'walk', bawabDwell: 0, act: 'idle', actT: 0, lastAct: null, sit: null,
     tvOn: false, tvRuined: 0, handset: false, handStuck: 0, handStuckT: 0, droppedPhone: null, tea: 0,
+    teaPhase: null, sip: 0, cupLeft: null,
     goneT: 0, climb: null, bawabMoved: false, prankKind: null,
     stick: { on: false, moved: false, ox: 0, oy: 0, dx: 0, dy: 0, alpha: 0 },
     coachT: 9, hideAnim: null,
@@ -3850,7 +3895,8 @@ var ACTS = {
   bath:  { x: 150,  fl: 'down', room: 'bath', label: 'داخل الحمام',                dur: [16, 22] },
   idle:  { x: 1600, fl: 'down', room: 'hall', label: 'واقف عند السلم',              dur: [9, 13] },
   sweep: { x: 980,  fl: 'up',   room: 'corr', label: 'بينضف سلم الدور اللي فوق',     dur: [22, 30] },
-  look:  { x: 1862, fl: 'down', room: 'hall', label: 'بيتفرج على الشارع من الشباك', dur: [9, 15] }
+  look:  { x: 1862, fl: 'down', room: 'hall', label: 'بيتفرج على الشارع من الشباك', dur: [9, 15] },
+  look2: { x: 1650, fl: 'up',   room: 'corr', label: 'بيتفرج على الشارع من الشباك', dur: [10, 16] }
 };
 var ROOM_NAMES = { up: 'الدور العلوي', down: 'الدور الأرضي' };
 
@@ -3923,7 +3969,7 @@ function bawabStatusText() {
 }
 
 function nextAct(first) {
-  var pool = ['tea', 'phone', 'watch', 'bath', 'watch', 'phone', 'tea', 'idle', 'sweep', 'look'];
+  var pool = ['tea', 'phone', 'watch', 'bath', 'watch', 'phone', 'tea', 'idle', 'look2', 'sweep', 'look'];
   var a = pool[Math.floor(Math.random() * pool.length)];
   var guard = 0;
   while (!first && a === G.lastAct && guard++ < 10) a = pool[Math.floor(Math.random() * pool.length)];
@@ -3931,6 +3977,7 @@ function nextAct(first) {
   G.bawabMode = 'walk'; G.bawabDwell = 0; G.sit = null;
   G.tvOn = false; G.handset = false; G.tea = 0;
   G.bawabMoved = false;
+  G.teaPhase = null; G.sip = 0;
   goTo(G.bawab, ACTS[a].x, FL[ACTS[a].fl].walkY, arriveAct);
 }
 
@@ -3941,8 +3988,15 @@ function arriveAct() {
   G.actT = 0;
   if (a === 'watch') { G.sit = 'chair'; G.bawab.dir = -1; }
   else if (a === 'phone') { G.sit = 'chair'; G.bawab.dir = -1; }
-  else if (a === 'tea') { G.bawab.dir = 1; }
+  else if (a === 'tea') {
+    // the tea is a little scripted job, not one move: he brews it at the
+    // counter, carries the glass to the chair, sits, watches the telly and
+    // drinks it, then stands up with his hands empty
+    G.bawab.dir = 1; G.teaPhase = 'make'; G.actT = 0; G.tea = 0; G.sip = 0;
+    G.bawabDwell = 3.6; G.cupLeft = null;
+  }
   else if (a === 'bath') { G.bawab.dir = 1; }
+  else if (a === 'look2') { G.bawab.dir = 1; }    // he stands at the window, facing it
 }
 
 function updateBawab(dt) {
@@ -3960,16 +4014,66 @@ function updateBawab(dt) {
       if (G.actT > 0.9) G.handset = true;
       if (G.actT > 1.5 && G.pranks.phone === 1) { firePrank('phone'); return; }
     } else if (G.act === 'tea') {
-      G.tea = Math.min(1, G.actT / 3.2);
+      updateTea(dt);
+      return;                        // the tea runs its own phases to the end
     }
     if (G.bawabDwell <= 0) { G.sit = null; G.tvOn = false; G.handset = false; nextAct(); }
     return;
   }
 }
 
+/* ------------------------------------------------------------ the tea
+   make (at the counter) -> carry the glass -> sit, telly on, drink -> stand.
+   The glass exists in his hand from the end of the brewing to the last sip and
+   never after it: whoever interrupts him gets putGlassDown() first. */
+function updateTea(dt) {
+  var b = G.bawab;
+  if (G.teaPhase === 'make') {
+    // he stands at the counter while it brews; the glass fills as it is poured
+    G.tea = clamp((G.actT - 1.2) / 2.0, 0, 1);
+    if (G.actT > 3.6) {
+      G.teaPhase = 'carry'; G.actT = 0; G.tea = 1;
+      G.bawabMode = 'walk';
+      goTo(b, LG.chairX, FL.down.walkY, function () {
+        if (G.act !== 'tea' || G.teaPhase !== 'carry') return;
+        if (G.blow || G.chase > 0 || G.caller || G.state !== 'play') return;
+        G.teaPhase = 'drink'; G.actT = 0;
+        G.bawabMode = 'act'; G.sit = 'chair'; G.bawab.dir = -1;
+        G.bawabDwell = rnd(11, 15);
+      });
+    }
+  } else if (G.teaPhase === 'drink') {
+    if (G.actT > 1.1) G.tvOn = true;
+    var cyc = G.actT % 3.4;                       // a sip every few seconds
+    G.sip = cyc < 1.2 ? Math.sin(Math.PI * cyc / 1.2) : 0;
+    if (G.actT > 1.9 && G.pranks.tv === 1) { firePrank('tv'); return; }
+    if (G.bawabDwell <= 0) {
+      // he stands up: the glass is finished, his hands are his own again
+      G.teaPhase = 'end'; G.sit = null; G.tvOn = false; G.tea = 0; G.sip = 0;
+      G.bawabMode = 'act';
+      nextAct();
+    }
+  }
+}
+
+/* he puts the glass down where he is, on the nearest surface, instead of
+   carrying it into whatever he is being called away to. Same rule as the
+   handset: nothing stays parented to his hand past the moment it should. */
+function putGlassDown() {
+  if (!(G.tea > 0)) { G.tea = 0; G.sip = 0; G.teaPhase = null; return; }
+  var b = G.bawab, fl = floorOf(b.y), room = roomOf(b.x, fl);
+  var cx, cy;
+  if (room === 'kit') { cx = clamp(b.x, 420, 560); cy = FL.down.walkY - 240; }        // the worktop
+  else if (room === 'qrts') { cx = clamp(b.x, 880, 1020); cy = FL.down.walkY - LG.tv.cabH; }  // the telly cabinet
+  else { cx = b.x + 34; cy = fl === 'up' ? FL.up.walkY : FL.down.walkY; }         // the floor
+  G.cupLeft = { x: cx, y: cy, floor: fl };
+  G.tea = 0; G.sip = 0; G.teaPhase = null; G.sit = null;
+}
+
 /* a prank landing on him: he jumps up, turns to the camera and shouts */
 function firePrank(kind) {
   if (G.pranks[kind] !== 1) return;
+  putGlassDown();                        // whatever he was holding goes down first
   G.pranks[kind] = 2;
   G.prankCount++;
   G.prankKind = kind;
@@ -4010,9 +4114,12 @@ var OBJECTS = {
   phone: { id:'phone', x: LG.phoneX, y: FL.down.walkY, label:'سماعة التليفون', floor:'down' }
 };
 
+/* Every pickup sits on the surface it belongs to: the screwdriver on the
+   kitchen worktop at counter height, the tape on the pavement. `y` is where
+   the character stands to take it; `iy` is where the thing itself is drawn. */
 var TOOLS = [
-  { id:'screw', name:'المفك',          short:'المفك',   obj:'tv',    home:{ x: 420,  y: FL.down.walkY, where:'المطبخ' } },
-  { id:'tape',  name:'الشريط اللاصق',  short:'الشريط',  obj:'phone', home:{ x: 1930, y: FL.down.walkY, where:'الشارع' } }
+  { id:'screw', name:'المفك',          short:'المفك',   obj:'tv',    home:{ x: 420,  y: FL.down.walkY, iy: FL.down.walkY - 256, ring: FL.down.walkY - 238, sc: 0.92, where:'المطبخ' } },
+  { id:'tape',  name:'الشريط اللاصق',  short:'الشريط',  obj:'phone', home:{ x: 1930, y: FL.down.walkY, iy: FL.down.walkY - 18, ring: FL.down.walkY + 4, sc: 0.92, where:'الشارع' } }
 ];
 var TOOL_BY_ID = {};
 TOOLS.forEach(function (t) { TOOL_BY_ID[t.id] = t; });
@@ -4156,7 +4263,8 @@ function updateCaller(dt) {
     c.phase = 'answer'; c.t = 0;
     playAnswer();
   } else if (c.phase === 'answer' && c.t > ANSWER.dur) {
-    G.sit = null; G.tvOn = false; G.handset = false; G.tea = 0;
+    putGlassDown();
+    G.sit = null; G.tvOn = false; G.handset = false;
     // 2. he comes up and stands beside the open door
     c.phase = 'walkup'; c.t = 0;
     G.bawabMode = 'walk';
@@ -4384,6 +4492,7 @@ function endChase() {
   G.bawab.moving = false;
   G.bawab.path = null;
   G.bawab.stateT = 0;
+  putGlassDown();
   G.sit = null; G.tvOn = false; G.handset = false;
   nextAct();
 }
@@ -4438,6 +4547,7 @@ function playShout() {
 
 function startBlow() {
   var b = G.bawab;
+  putGlassDown();
   G.sit = null;
   G.blow = 1; G.blowT = 0; G.stamp = 0;
   G.bawabMode = 'blow';
@@ -4971,6 +5081,34 @@ function drawToolIcon(c, id, x, y, color, sc) {
     c.beginPath(); c.arc(0, -12, 16, Math.PI * 1.08, Math.PI * 1.92); c.stroke();
     c.fillStyle = color;
     c.beginPath(); c.ellipse(0, -10, 14, 3.4, 0, 0, 7); c.fill();
+  } else if (id === 'screw') {
+    // a screwdriver lying on the worktop: steel shaft, warm handle
+    c.strokeStyle = color; c.lineWidth = 3;
+    c.fillStyle = '#b4472a';
+    roundRect(c, 2, -11, 30, 22, 8); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.28)';
+    roundRect(c, 5, -9, 24, 6, 4); c.fill();
+    c.fillStyle = 'rgba(0,0,0,0.22)';
+    roundRect(c, 2, 4, 30, 7, 4); c.fill();
+    c.fillStyle = '#aeb7bc';
+    roundRect(c, -34, -4, 40, 9, 3); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.55)';
+    c.fillRect(-32, -3, 36, 2);
+    c.fillStyle = '#8b969c';
+    roundRect(c, -40, -6, 8, 13, 2); c.fill();
+  } else if (id === 'tape') {
+    // a roll of tape stood on the pavement
+    c.fillStyle = 'rgba(20,14,8,0.28)';
+    c.beginPath(); c.ellipse(0, 18, 26, 7, 0, 0, 7); c.fill();
+    c.fillStyle = '#efe9dc';
+    c.beginPath(); c.ellipse(0, 0, 24, 13, 0, 0, 7); c.fill();
+    c.fillStyle = '#d8d0c0';
+    c.fillRect(-24, 0, 48, 16);
+    c.beginPath(); c.ellipse(0, 16, 24, 13, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(90,74,50,0.55)';
+    c.beginPath(); c.ellipse(0, 0, 12, 6, 0, 0, 7); c.fill();
+    c.fillStyle = 'rgba(255,255,255,0.45)';
+    c.beginPath(); c.ellipse(0, 15, 14, 7, 0, 0, 7); c.fill();
   } else if (id === 'mat') {
     roundRect(c, -20, -14, 40, 28, 5); c.fill();
     c.fillStyle = 'rgba(0,0,0,0.4)';
@@ -5136,23 +5274,34 @@ function drawProps() {
   for (var i = 0; i < G.tools.length; i++) {
     var t = G.tools[i];
     if (t.taken) continue;
-    var bob = Math.sin(G.t * 3 + i) * 3;
-    var gr = ctx.createRadialGradient(t.x, t.y - 60, 6, t.x, t.y - 60, 120);
-    gr.addColorStop(0, 'rgba(255,225,150,0.30)');
+    var iy = (t.iy == null ? t.y - 120 : t.iy);
+    var ry = (t.ring == null ? t.y + 4 : t.ring);
+    var sc = t.sc || 1;
+    var bob = Math.sin(G.t * 3 + i) * 2;
+    // the halo sits behind the thing, small enough that it lights the worktop
+    // instead of washing the wall above it
+    var gr = ctx.createRadialGradient(t.x, iy - 4, 4, t.x, iy - 4, 78);
+    gr.addColorStop(0, 'rgba(255,225,150,0.26)');
     gr.addColorStop(1, 'rgba(255,225,150,0)');
     ctx.fillStyle = gr;
-    ctx.beginPath(); ctx.arc(t.x, t.y - 60, 120, 0, 7); ctx.fill();
-    drawToolIcon(ctx, t.id, t.x, t.y - 120 + bob, '#ffe9c0', 1.05);
+    ctx.beginPath(); ctx.arc(t.x, iy - 4, 78, 0, 7); ctx.fill();
+    // its own shadow on the surface it stands on, so it is not floating
+    ctx.save();
+    ctx.fillStyle = 'rgba(24,16,8,0.28)';
+    ctx.beginPath(); ctx.ellipse(t.x, ry - 2, 30 * sc, 8, 0, 0, 7); ctx.fill();
+    ctx.restore();
+    drawToolIcon(ctx, t.id, t.x, iy + bob, '#ffe9c0', sc);
     var pp = 0.5 + 0.5 * Math.sin(G.t * 2.2 + i);
     ctx.save();
     ctx.globalAlpha = 0.26 + 0.30 * pp;
     ctx.strokeStyle = '#ffd479';
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.ellipse(t.x, t.y + 4, 40 + 12 * pp, 12 + 4 * pp, 0, 0, 7);
+    ctx.ellipse(t.x, ry, (28 + 8 * pp) * sc, (9 + 3 * pp) * sc, 0, 0, 7);
     ctx.stroke();
     ctx.restore();
   }
+  drawCupLeft();
   // the prank is set: the object wears a mark so the player can see it is armed
   for (var k in OBJECTS) {
     if (G.pranks[k] !== 1) continue;
@@ -5169,6 +5318,25 @@ function drawProps() {
     ctx.setLineDash([]);
     ctx.restore();
   }
+}
+
+/* a glass he put down when he was called away: it stays where he left it,
+   on the worktop or the telly cabinet, until he brews the next one */
+function drawCupLeft() {
+  var c = G.cupLeft;
+  if (!c || G.state !== 'play') return;
+  ctx.save();
+  ctx.fillStyle = 'rgba(24,16,8,0.30)';
+  ctx.beginPath(); ctx.ellipse(c.x, c.y + 2, 17, 5, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  roundRect(ctx, c.x - 12, c.y - 34, 24, 34, 4); ctx.fill();
+  ctx.fillStyle = '#a8641f';
+  roundRect(ctx, c.x - 9, c.y - 24, 18, 22, 3); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.7)';
+  ctx.fillRect(c.x - 10, c.y - 33, 4, 31);
+  ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
+  roundRect(ctx, c.x - 12, c.y - 34, 24, 34, 4); ctx.stroke();
+  ctx.restore();
 }
 
 function drawSpots() {
@@ -5358,15 +5526,58 @@ function drawActors() {
       ctx.restore();
     } else {
       if (G.act === 'sweep' && G.bawabMode === 'act') {
-        var bx2 = a.x + 46 * (a.dir || 1), by2 = a.y;
-        var sw2 = Math.sin(G.t * 3.2) * 10;
+        // a broom, not a stick: a handle in his hand, a wooden head and a fan
+        // of straw reaching the floor, pushed back and forth along the ground
+        var bd2 = (a.dir || 1);
+        var sw2 = Math.sin(G.t * 3.0) * 16;
+        var handX = a.x + 30 * bd2, handY = a.y - 168;
+        var headX = a.x + 104 * bd2 + sw2, headY = a.y;
         ctx.save();
-        ctx.strokeStyle = '#8a6234'; ctx.lineWidth = 7; ctx.lineCap = 'round';
-        ctx.beginPath(); ctx.moveTo(bx2 - 26 + sw2, by2 - 150); ctx.lineTo(bx2 + 18 + sw2, by2 - 6); ctx.stroke();
-        ctx.fillStyle = '#c9a24a';
+        // its shadow on the floor, under the head
+        var bsg = ctx.createRadialGradient(headX, headY - 2, 4, headX, headY - 2, 58);
+        bsg.addColorStop(0, 'rgba(20,12,5,0.38)'); bsg.addColorStop(1, 'rgba(20,12,5,0)');
+        ctx.fillStyle = bsg;
+        ctx.beginPath(); ctx.ellipse(headX, headY - 2, 56, 15, 0, 0, 7); ctx.fill();
+        // the handle, from his hand down to the head
+        var hTop = { x: handX, y: handY }, hBot = { x: headX - 4 * bd2, y: headY - 34 };
+        ctx.lineCap = 'round';
+        ctx.strokeStyle = '#7d5629'; ctx.lineWidth = 9;
+        ctx.beginPath(); ctx.moveTo(hTop.x, hTop.y); ctx.lineTo(hBot.x, hBot.y); ctx.stroke();
+        ctx.strokeStyle = '#b98a52'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(hTop.x - 2, hTop.y); ctx.lineTo(hBot.x - 2, hBot.y); ctx.stroke();
+        // the head: a wooden rail, angled with the push
+        ctx.fillStyle = '#6b4425';
         ctx.beginPath();
-        ctx.moveTo(bx2 + 10 + sw2, by2 - 22); ctx.lineTo(bx2 + 34 + sw2, by2 - 2);
-        ctx.lineTo(bx2 + 8 + sw2, by2 + 2); ctx.lineTo(bx2 - 4 + sw2, by2 - 12);
+        ctx.moveTo(headX - 40 * bd2, headY - 36); ctx.lineTo(headX + 30 * bd2, headY - 42);
+        ctx.lineTo(headX + 32 * bd2, headY - 28); ctx.lineTo(headX - 38 * bd2, headY - 22);
+        ctx.closePath(); ctx.fill();
+        ctx.fillStyle = 'rgba(255,220,160,0.30)';
+        ctx.fillRect(Math.min(headX - 40 * bd2, headX + 30 * bd2), headY - 36, 70, 4);
+        // the straw: a fan from the rail down to the floor
+        ctx.fillStyle = '#d9b56a';
+        ctx.beginPath();
+        ctx.moveTo(headX - 38 * bd2, headY - 26); ctx.lineTo(headX + 32 * bd2, headY - 30);
+        ctx.lineTo(headX + 40 * bd2, headY - 2); ctx.lineTo(headX - 46 * bd2, headY - 2);
+        ctx.closePath(); ctx.fill();
+        // its strands, and the darker return edge on the far side
+        ctx.strokeStyle = 'rgba(150,116,56,0.75)'; ctx.lineWidth = 2;
+        for (var st2 = 0; st2 < 6; st2++) {
+          var s0 = -34 + st2 * 13;
+          ctx.beginPath();
+          ctx.moveTo(headX + s0 * bd2, headY - 26);
+          ctx.lineTo(headX + (s0 + (st2 - 2.5) * 1.6) * bd2, headY - 2);
+          ctx.stroke();
+        }
+        ctx.fillStyle = 'rgba(120,88,40,0.45)';
+        ctx.beginPath();
+        ctx.moveTo(headX + 22 * bd2, headY - 30); ctx.lineTo(headX + 32 * bd2, headY - 30);
+        ctx.lineTo(headX + 40 * bd2, headY - 2); ctx.lineTo(headX + 30 * bd2, headY - 2);
+        ctx.closePath(); ctx.fill();
+        // the binding round the straw, just under the rail
+        ctx.fillStyle = '#8a6234';
+        ctx.beginPath();
+        ctx.moveTo(headX - 36 * bd2, headY - 27); ctx.lineTo(headX + 30 * bd2, headY - 31);
+        ctx.lineTo(headX + 30 * bd2, headY - 23); ctx.lineTo(headX - 36 * bd2, headY - 19);
         ctx.closePath(); ctx.fill();
         ctx.restore();
       }
@@ -6957,26 +7168,38 @@ function drawBawabSeated(a, t) {
 /* the glass of tea he carries out of the kitchen: drawn after him at hand
    height, so "he is making tea" reads without a caption */
 function drawTeaGlass() {
-  if (!(G.tea > 0) || G.act !== 'tea' || G.state !== 'play' || G.sit) return;
+  if (!(G.tea > 0) || G.act !== 'tea' || G.state !== 'play') return;
   var d = (G.bawab.dir || 1) < 0 ? -1 : 1;
-  var hx = G.bawab.x + 40 * d, hy = G.bawab.y - BAWAB_H * 0.44;
+  // standing he carries it at his side; seated it rests in his hand on his lap
+  // and lifts to the side of his mouth on the sip - beside the face, never over
+  // it, so "he is drinking" reads without a white card on his nose
+  var sip = G.sip || 0;
+  var hx, hy;
+  if (G.sit) { hx = G.bawab.x + 48 - 14 * sip; hy = G.bawab.y - 98 - 108 * sip; }
+  else { hx = G.bawab.x + 40 * d; hy = G.bawab.y - BAWAB_H * 0.44; }
+  var s2 = 0.78;
   ctx.save();
+  ctx.translate(hx, hy);
+  ctx.scale(s2, s2);
   // the steam first, so the glass sits in front of it
   for (var i = 0; i < 4; i++) {
     var t = (G.t * 0.5 + i * 0.25) % 1;
-    ctx.globalAlpha = (1 - t) * 0.45;
+    ctx.globalAlpha = (1 - t) * 0.40;
     ctx.fillStyle = '#fffaf0';
-    ctx.beginPath(); ctx.arc(hx + Math.sin(t * 7 + i) * 7, hy - 26 - t * 54, 4 + t * 9, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.arc(Math.sin(t * 7 + i) * 7, -26 - t * 54, 4 + t * 9, 0, 7); ctx.fill();
   }
   ctx.globalAlpha = 1;
-  ctx.fillStyle = 'rgba(255,255,255,0.85)';
-  roundRect(ctx, hx - 13, hy - 22, 26, 44, 4); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,0.88)';
+  roundRect(ctx, -13, -22, 26, 44, 4); ctx.fill();
   ctx.fillStyle = '#a8641f';
-  roundRect(ctx, hx - 10, hy - 12, 20, 32, 3); ctx.fill();
+  roundRect(ctx, -10, -12, 20, 32, 3); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,0.7)';
-  ctx.fillRect(hx - 11, hy - 21, 5, 40);
+  ctx.fillRect(-11, -21, 5, 40);
   ctx.strokeStyle = 'rgba(255,255,255,0.9)'; ctx.lineWidth = 2;
-  roundRect(ctx, hx - 13, hy - 22, 26, 44, 4); ctx.stroke();
+  roundRect(ctx, -13, -22, 26, 44, 4); ctx.stroke();
+  // a thin gold rim, so it reads as a tea glass and not a card
+  ctx.strokeStyle = 'rgba(201,162,74,0.85)'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.ellipse(0, -22, 13, 4, 0, 0, 7); ctx.stroke();
   ctx.restore();
 }
 
