@@ -7389,6 +7389,7 @@ function render(dt) {
   // pass behind her on his way to answer
   drawCaller();
   drawActors();
+  if (G.stage === 2 && typeof s2DrawSet === 'function') s2DrawSet();
   if (!(G.stage === 2) || G.room === 'living') drawFlatActs();
   drawStopTimer();
   drawFinaleKeys();
@@ -8547,7 +8548,7 @@ function drawEnd(win) {
 
   txt(ctx, 'مقالب موكا', W / 2, py + 84, 40, 'rgba(255,225,180,0.62)', 'center', 700);
   var s2p2 = (G.stage === 2 && typeof s2Percent === 'function') ? s2Percent() : 0;
-  var loseLine = (G.stage === 2) ? ((G.loseReason === 'شافك') ? 'شافك! خلصت الجولة' : 'وصل للباب وخرج!') : 'عوضين شافك!';
+  var loseLine = (G.stage === 2) ? ((G.loseReason === 'شافك' || G.loseReason === 'شافك وانت بتحط') ? (G.loseReason + '! خلصت الجولة') : 'وصل للباب وخرج!') : 'عوضين شافك!';
   txt(ctx, win ? ((G.stage === 2) ? 'عدّيت العتبة وطلع منها سالم' : 'عملت المقلبين وطلع منها سالم') : loseLine,
       W / 2, py + 200, 84, win ? '#8fe0a8' : '#ff9a6b', 'center', 700);
   txt(ctx, (G.stage === 2)
@@ -8814,11 +8815,11 @@ var S2_NEEDS = [
 
 /* tool + object -> the prank. Anything not in here is refused, with words. */
 var S2_PRANKS = {
-  'screw+tv':   { kind: 'tv',    pts: 15, noise: 2, text: 'فك التلفزيون' },
-  'tape+phone': { kind: 'phone', pts: 15, noise: 1, text: 'لزّق السماعة' },
-  'jug+chair':  { kind: 'chair', pts: 20, noise: 1, text: 'قربة على الكرسي' },
-  'soap+bath':  { kind: 'bath',  pts: 25, noise: 0, text: 'صابونة عند الحوض' },
-  'wire+wire':  { kind: 'wire',  pts: 25, noise: 2, text: 'سلك في التلاجة' }
+  'screw+tv':   { kind: 'tv',    pts: 15, noise: 2, set: 3.0, text: 'فك التلفزيون' },
+  'tape+phone': { kind: 'phone', pts: 15, noise: 1, set: 1.0, text: 'لزّق السماعة' },
+  'jug+chair':  { kind: 'chair', pts: 20, noise: 1, set: 1.5, text: 'قربة على الكرسي' },
+  'soap+bath':  { kind: 'bath',  pts: 25, noise: 0, set: 0.8, text: 'صابونة عند الحوض' },
+  'wire+wire':  { kind: 'wire',  pts: 25, noise: 2, set: 2.5, text: 'سلك في التلاجة' }
 };
 /* a tool that does not fit the thing it was tried on says why, in words */
 var S2_WHY = {
@@ -8969,6 +8970,21 @@ function s2FirePrank(kind) {
 function s2Tick(dt) {
   if (G.state !== 'play') return;
   if (G.s2cut > 0) G.s2cut = Math.max(0, G.s2cut - dt);
+  // a job in his hands: he stands still until it is done
+  if (G.setT > 0) {
+    G.girl.path = null; G.girl.moving = false; G.girl.vel = 0;
+    G.stick.on = false; G.stick.dx = 0; G.stick.dy = 0;
+    if (G.broom === G.room && !G.hidden) {
+      G.state = 'lose'; G.stateT = 0; G.loseReason = 'شافك وانت بتحط';
+      G.hint = 'شافك وانت بتحط! خلصت الجولة'; G.hintT = 4;
+      try { Audio_.tone(160, 0.4, 'sawtooth', 0.14, 70); } catch (e) {}
+      if (typeof sfxSting === 'function') sfxSting('caught');
+      return;
+    }
+    G.setT -= dt;
+    if (G.setT <= 0) s2FinishSet();
+    return;
+  }
   var b = G.bawab, r = S2_ROOMS[G.broom || 'living'];
   // seen: the round is over, there is no chase in this flat
   if (G.broom === G.room && !G.hidden && !G.doorAnim && b.mode !== 'prank') {
@@ -9054,15 +9070,44 @@ function s2Use(objId) {
   if (G.pranks[objId]) return false;
   if (G.bag.indexOf(id) < 0) return false;
   if (Math.abs(G.girl.x - s2Obj(objId).x) > 220) return false;
-  G.pranks[objId] = 1;
-  G.bag.splice(G.bag.indexOf(id), 1);
-  if (!G.bag.length) G.sel = null;
-  var o = s2Obj(objId);
-  G.barFlash = { text: 'حطيت ' + t.short + ' · ' + S2_PRANKS[key].text, t: 2.6 };
-  G.hint = 'استخبى دلوقتي'; G.hintT = 5;
-  ring(o.x, o.y - 60, 'rgba(255,225,150,0.9)');
-  try { Audio_.tone(420, 0.14, 'sine', 0.09, 560); } catch (e) {}
+  if (G.setT > 0) return false;
+  // he starts the job and is stuck in it: this window is what the victim can
+  // walk in on, so the tool's own setting time is the risk
+  G.setT = S2_PRANKS[key].set;
+  G.setDur = G.setT;
+  G.setObj = objId; G.setTool = id;
+  G.girl.path = null; G.girl.moving = false; G.girl.vel = 0;
+  G.hint = 'بتحط ' + t.short + '.. خلي بالك'; G.hintT = 3;
+  try { Audio_.tone(320, 0.10, 'sine', 0.06, 300); } catch (e) {}
   return true;
+}
+
+/* the job finishing: now the trap is armed */
+function s2FinishSet() {
+  var key = G.setTool + '+' + G.setObj, spec = S2_PRANKS[key];
+  if (!spec) { G.setT = 0; return; }
+  var t = toolById(G.setTool), o = s2Obj(G.setObj);
+  G.pranks[G.setObj] = 1;
+  var bi = G.bag.indexOf(G.setTool);
+  if (bi >= 0) G.bag.splice(bi, 1);
+  if (!G.bag.length) G.sel = null;
+  G.barFlash = { text: 'حطيت ' + (t ? t.short : '') + ' · ' + spec.text, t: 2.6 };
+  G.hint = 'استخبى دلوقتي'; G.hintT = 5;
+  if (o) ring(o.x, o.y - 60, 'rgba(255,225,150,0.9)');
+  try { Audio_.tone(420, 0.14, 'sine', 0.09, 560); } catch (e) {}
+  G.setT = 0; G.setObj = null; G.setTool = null;
+}
+
+/* the job in his hands, drawn over him */
+function s2DrawSet() {
+  if (!(G.setT > 0) || !G.setDur) return;
+  var k = 1 - G.setT / G.setDur, w = 150, x = G.girl.x - w / 2, y = G.girl.y - 430;
+  ctx.save();
+  ctx.fillStyle = 'rgba(18,12,7,0.72)';
+  roundRect(ctx, x - 6, y - 6, w + 12, 30, 14); ctx.fill();
+  ctx.fillStyle = '#ffd479';
+  roundRect(ctx, x, y, w * clamp(k, 0, 1), 18, 9); ctx.fill();
+  ctx.restore();
 }
 
 /* what the bar tells him, in this room and no other */
