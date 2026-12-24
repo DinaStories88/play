@@ -5472,6 +5472,7 @@ function drawAnger(y0) {
 
 /* the one line that always says what to do next */
 function nextInstruction() {
+  if (G && G.stage === 2 && typeof s2Coach === 'function') return s2Coach();
   if (G.state !== 'play') return '';
   if (G.finale || G.finaleHud) return '';   // the beat carries no instruction
   var left = 0, armed = false;
@@ -8805,7 +8806,10 @@ var S2_NEEDS = [
   { room: 'living',  obj: 'phone', act: 'phone', dur: [7, 9]  },
   { room: 'kitchen', obj: 'wire',  act: 'tea',   dur: [7, 9]  },
   { room: 'kitchen', obj: 'bath',  act: 'bath',  dur: [6, 8]  },
-  { room: 'living',  obj: 'chair', act: 'phone', dur: [6, 8]  }
+  { room: 'living',  obj: 'chair', act: 'phone', dur: [6, 8]  },
+  { room: 'kitchen', obj: 'bath',  act: 'bath',  dur: [5, 7]  },
+  { room: 'living',  obj: 'tv',    act: 'watch', dur: [6, 8]  },
+  { room: 'kitchen', obj: 'wire',  act: 'tea',   dur: [6, 8]  }
 ];
 
 /* tool + object -> the prank. Anything not in here is refused, with words. */
@@ -9059,6 +9063,26 @@ function s2Use(objId) {
   ring(o.x, o.y - 60, 'rgba(255,225,150,0.9)');
   try { Audio_.tone(420, 0.14, 'sine', 0.09, 560); } catch (e) {}
   return true;
+}
+
+/* what the bar tells him, in this room and no other */
+function s2Coach() {
+  var r = s2Room();
+  for (var id in r.objects) if (G.pranks[id] === 1) return 'استخبى.. وسيب المقلب يشتغل';
+  if (G.sel) {
+    var t = toolById(G.sel);
+    for (var k2 in S2_PRANKS) {
+      if (k2.split('+')[0] !== G.sel) continue;
+      var oid2 = k2.split('+')[1], o2 = s2Obj(oid2);
+      if (o2 && o2.room === r.id && !G.pranks[oid2]) return 'حط ' + t.short + ' على ' + r.objects[oid2].label;
+    }
+    return t ? (S2_WHY[G.sel] || 'الأداة دي مش للشيء ده') : '';
+  }
+  for (var i = 0; i < G.tools.length; i++) {
+    if (G.tools[i].taken || (G.tools[i].room || 'living') !== r.id) continue;
+    return 'خد ' + toolById(G.tools[i].id).short + ' من ' + r.name;
+  }
+  return 'دور على أداة في الأوضة التانية';
 }
 
 /* the score and the room, small, in the frame */
