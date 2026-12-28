@@ -6233,11 +6233,11 @@ function drawActors() {
   var g = G.girl, b = G.bawab;
   // the flat's plate is a close-up: the same man is 1.55x there, or he
   // stands next to her like a child
-  var FS = (G.scene === 'flat') ? FLAT_FS * s2Scale() : 1;
+  var FS = (G.scene === 'flat') ? FLAT_FS * (typeof s2BawabScale === 'function' ? s2BawabScale() : s2Scale()) : 1;
   // the kitchen is painted further back and smaller: at the counter he stands
   // at the kitchen's own scale, on the kitchen's own floor line
   var atCounter = (G.scene === 'flat' && G.bawabMode === 'act' && (G.act === 'tea' || G.act === 'bath'));
-  if (atCounter) FS *= (G.act === 'bath') ? 0.82 : 0.78;
+  if (atCounter && !(G.stage === 2)) FS *= (G.act === 'bath') ? 0.82 : 0.78;
   var BH = BAWAB_H * FS, RIG = BAWAB_RIG * FS;
   if (G.koki && G.koki.on) drawKoki(G.koki);
   var list = [{ a: g, isGirl: true }, { a: b, isGirl: false }];
@@ -6255,7 +6255,7 @@ function drawActors() {
       if (G.hidden && !G.hideAnim) continue;
       var dv = G.doorAnim ? doorVis(G.doorAnim.t) : (G.hideAnim ? hideVis(G.hideAnim.t) : 1);
       if (dv <= 0.02) continue;
-      var fs = (G.scene === 'flat') ? FLAT_FS * s2Scale() : 1;
+      var fs = (G.scene === 'flat') ? FLAT_FS * (typeof s2GirlScale === 'function' ? s2GirlScale() : s2Scale()) : 1;
       drawShadow(ctx, a.x, a.y, 60 * fs);
       ctx.save();
       ctx.globalAlpha = dv;
@@ -8612,7 +8612,7 @@ var SIT_SEAT = 118;              // the chair's seat, above his foot line
 var SIT_BACK = 108;              // the backrest above the seat
 
 function drawBawabSeated(a, t) {
-  var x = a.x, y = a.y, R = BAWAB_RIG * ((G.scene === 'flat') ? FLAT_FS * s2Scale() : 1);
+  var x = a.x, y = a.y, R = BAWAB_RIG * ((G.scene === 'flat') ? FLAT_FS * (typeof s2BawabScale === 'function' ? s2BawabScale() : s2Scale()) : 1);
   var up = IMG.w_upper, hd = IMG.w_head, sk = IMG.w_skirt, ky = IMG.w_keys, hn = IMG.w_hands;
   var fl = IMG.w_footL, fr = IMG.w_footR;
 
@@ -8645,7 +8645,7 @@ function drawBawabSeated(a, t) {
     // seated is the same body at the same scale: SIT_H was written against a
     // 300 px standing figure, so it takes the room's scale with it. He used to
     // drop to 56% of his own height the moment he sat down.
-    var fk = (G.scene === 'flat') ? FLAT_FS * s2Scale() : 1;
+    var fk = (G.scene === 'flat') ? FLAT_FS * (typeof s2BawabScale === 'function' ? s2BawabScale() : s2Scale()) : 1;
     var sh = SIT_H * fk, sw = sh * (si.width / si.height);
     // on a sip he leans a few degrees toward the glass, so the glass tipping
     // and his head meet each other instead of the glass moving on its own
@@ -8726,7 +8726,7 @@ function drawTeaGlass() {
   // glass is held in the hand instead of standing on his lap
   var si2 = IMG.w_sit;
   if (G.sit && si2) {
-    var sh2 = SIT_H * ((G.scene === 'flat') ? FLAT_FS * s2Scale() : 1), sw2 = sh2 * (si2.width / si2.height), k2 = sh2 / si2.height;
+    var sh2 = SIT_H * ((G.scene === 'flat') ? FLAT_FS * (typeof s2BawabScale === 'function' ? s2BawabScale() : s2Scale()) : 1), sw2 = sh2 * (si2.width / si2.height), k2 = sh2 / si2.height;
     ctx.save();
     ctx.globalAlpha = 1;
     ctx.drawImage(si2, 266, 330, 92, 78,
@@ -8799,6 +8799,7 @@ function drawStuckHandset() {
 var S2_ROOMS = {
   entrance: {
     id: 'entrance', name: 'المدخل', w: 2340, floorY: 800,
+    ppm: 302, doorPx: 634,
     plate: 'plate_entrance', scale: 1.0,
     doors: [{ x: 2080, to: 'corridor', label: 'الطرقة' }],
     spawn: 2020,
@@ -8807,6 +8808,7 @@ var S2_ROOMS = {
   },
   corridor: {
     id: 'corridor', name: 'الطرقة', w: 2340, floorY: 800,
+    ppm: 310, doorPx: 651,
     plate: 'plate_corridor', scale: 1.0,
     doors: [
       { x: 250,  to: 'entrance', label: 'المدخل' },
@@ -8820,6 +8822,7 @@ var S2_ROOMS = {
   },
   bathroom: {
     id: 'bathroom', name: 'الحمام', w: 2340, floorY: 800,
+    ppm: 292, doorPx: 613,
     plate: 'plate_bathroom', scale: 1.0,
     doors: [{ x: 2150, to: 'corridor', label: 'الطرقة' }],
     spawn: 2080,
@@ -8828,6 +8831,7 @@ var S2_ROOMS = {
   },
   living: {
     id: 'living', name: 'الصالة', w: 1713, floorY: 800,
+    ppm: 238, doorPx: 500,
     plate: 'plate_flat', scale: 1.0,
     doors: [
       { x: 626,  to: 'corridor', label: 'الطرقة' },
@@ -8843,6 +8847,7 @@ var S2_ROOMS = {
   },
   kitchen: {
     id: 'kitchen', name: 'المطبخ', w: 2340, floorY: 800,
+    ppm: 286, doorPx: 601,
     plate: 'plate_kitchen', scale: 1.0,
     doors: [{ x: 2090, to: 'living', label: 'الصالة' }],
     spawn: 2030,
@@ -8890,6 +8895,22 @@ function s2On() { return !!(G && G.stage === 2 && G.scene === 'flat'); }
 function s2RoomId() { return (G && G.room) ? G.room : 'living'; }
 function s2Room(id) { return S2_ROOMS[id || s2RoomId()]; }
 function s2Scale() { return s2On() ? (s2Room().scale || 1) : 1; }
+
+/* the cast's real heights, in metres, from CANON */
+var S2_M = { malika: 1.20, omar: 1.72, batta: 1.56, bawab: 1.75 };
+
+/* one rule for the whole stage: a room's painted door is 2.10 m, so its pixels
+   per metre are fixed, and every sprite is drawn at its own real height. */
+function s2Ppm() { return s2Room().ppm || 238; }
+function s2GirlScale() {
+  if (!s2On()) return 1;
+  var m = S2_M[CHAR.key] || 1.20;
+  return (m * s2Ppm()) / (CHAR.h * FLAT_FS);
+}
+function s2BawabScale() {
+  if (!s2On()) return 1;
+  return (S2_M.bawab * s2Ppm()) / (BAWAB_H * FLAT_FS);
+}
 function s2PlateCv() {
   var id = s2RoomId();
   if (id === 'kitchen') return kitchenCv;
